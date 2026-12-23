@@ -162,6 +162,27 @@
     return out;
   }
 
+  /* ----------------------- Diagnostika siete (CORS / mixed content) --- */
+  function isLocalUrl(u) {
+    return /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(String(u || ''));
+  }
+  function netHint(endpoint, proto) {
+    const e = String(endpoint || '').replace(/\/+$/, '');
+    const pageHttps = (proto || location.protocol) === 'https:';
+    const local = /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(e);
+    if (pageHttps && /^http:\/\//i.test(e)) {
+      return 'Volanie na ' + e + ' z HTTPS stránky zlyhalo (zmiešaný obsah — Safari na iPhone blokuje http://).'
+        + (local ? ' Navyše: na telefóne je localhost/127.0.0.1 samotný telefón, nie tvoj počítač.' : '')
+        + ' Použi endpoint na https:// (napr. Google Gemini alebo OpenRouter), prípadne appku otvor na počítači.';
+    }
+    if (isLocalUrl(e)) {
+      return 'Skontroluj, či lokálny server beží a či povoľuje CORS pre ' + location.origin
+        + ' (llama-server: --cors-origins *, Ollama: OLLAMA_ORIGINS=*, LM Studio: zapni CORS v nastavení servera).';
+    }
+    return 'Skontroluj pripojenie na internet a správnosť Base URL.';
+  }
+  T.netHint = netHint;
+
   async function callProvider() {
     const c = cfg(), p = prov(), key = await decryptKey(c.keyEnc);
     const hist = (T.S.data.chat || []).filter((e) => e.role === 'user' || e.role === 'assistant' || e.role === 'tool');
@@ -199,7 +220,7 @@
     try {
       res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
     } catch (e) {
-      throw new Error('Sieťová chyba pri volaní ' + p.label + '. Skontroluj pripojenie' + (p.kind === 'openai' && /localhost|127\.0\.0\.1/.test(base) ? ' a či lokálny server beží (CORS musí byť povolené pre túto stránku).' : '.'));
+      throw new Error('Sieťová chyba pri volaní ' + p.label + ' (' + base + '). ' + netHint(base) + (e && e.message ? ' [' + e.message + ']' : ''));
     }
     let data = null;
     const raw = await res.text();
@@ -429,7 +450,7 @@
     const body =
       '<div class="form-grid">' +
       '<div class="field span3"><label>Poskytovateľ</label><select class="input" id="aiProvider">' + Object.keys(PROVIDERS).map((k) => '<option value="' + k + '"' + (k === c.provider ? ' selected' : '') + '>' + T.esc(PROVIDERS[k].label) + '</option>').join('') + '</select></div>' +
-      '<div class="field span3" id="aiBaseWrap"><label>Base URL endpointu</label><input class="input" id="aiBase" value="' + T.esc(c.provider === 'custom' ? (c.baseUrl || '') : (c.baseUrl || p.base)) + '" placeholder="https://api.example.com/v1" autocomplete="off"></div>' +
+      '<div class="field span3" id="aiBaseWrap"><label>Base URL endpointu</label><input class="input" id="aiBase" value="' + T.esc(c.provider === 'custom' ? (c.baseUrl || '') : (c.baseUrl || p.base)) + '" placeholder="https://api.example.com/v1" autocomplete="off"><p class="hint" id="aiNetHint" style="display:none"></p></div>' +
       '<div class="field span3"><label>Model</label><input class="input" id="aiModel" value="' + T.esc(c.model || '') + '" list="aiModels" placeholder="napr. gpt-4o-mini" autocomplete="off"><datalist id="aiModels"></datalist>' +
       '<div class="chips mt6" id="aiModelChips"></div></div>' +
       '<div class="field span3"><label>API kľúč (uložený šifrovane, len v tomto zariadení)</label><input class="input" id="aiKey" type="password" autocomplete="off" placeholder="' + (c.keyEnc ? '•••••••••••• (nechaj prázdne pre zachovanie)' : 'sk-…') + '"></div>' +
@@ -455,7 +476,18 @@
           const cached = (cfg().modelCache || {})[q('aiProvider').value];
           fillModels(cached && cached.length ? cached : pr.models);
           q('aiHint').textContent = pr.needsKey ? 'Kľúč je šifrovaný (AES-GCM) a zostáva v tomto zariadení.' : (q('aiProvider').value === 'custom' ? 'Zadaj OpenAI-compatible base URL (…/v1) a názov modelu.' : 'Lokálny server: spusti ho s povoleným CORS pre ' + location.origin + ' (napr. OLLAMA_ORIGINS=* pre Ollama).');
+          updateNetHint();
         };
+        const updateNetHint = () => {
+          const pr2 = PROVIDERS[q('aiProvider').value];
+          const b = q('aiBase').value.trim();
+          const warn = b && (/^http:\/\//i.test(b) && location.protocol === 'https:' || (pr2.kind === 'openai' && isLocalUrl(b) && location.protocol !== 'https:'));
+          if (!b || !warn) { q('aiNetHint').style.display = 'none'; q('aiNetHint').textContent = ''; return; }
+          q('aiNetHint').style.display = '';
+          q('aiNetHint').style.color = (/^http:\/\//i.test(b) && location.protocol === 'https:') ? '#ffd6d6' : '';
+          q('aiNetHint').textContent = netHint(b);
+        };
+        q('aiBase').addEventListener('input', updateNetHint);
         q('aiProvider').addEventListener('change', syncProvider);
         q('aiAuto').addEventListener('click', () => { auto = !auto; q('aiAuto').classList.toggle('on', auto); });
         const collect = () => ({ provider: q('aiProvider').value, base: q('aiBase').value.trim().replace(/\/+$/, ''), model: q('aiModel').value.trim(), key: q('aiKey').value.trim() });
@@ -482,7 +514,11 @@
             else list = (j.data || []).map((m) => m.id).filter(Boolean);
             if (list.length) { fillModels(list); (cfg().modelCache = cfg().modelCache || {})[cur.provider] = list.slice(0, 60); T.save(); T.toast('Načítané modely: ' + list.length); if (!q('aiModel').value) q('aiModel').value = list[0]; }
             else T.toast('Server nevrátil žiadne modely — zadaj model ručne');
-          } catch (e) { T.toast('Modely sa nepodarilo načítať: ' + (e.message || e)); }
+          } catch (e) {
+            const b2 = cur.provider === 'custom' ? cur.base : (cur.base || pr.base);
+            const extra = /Failed to fetch|NetworkError|Load failed/i.test(String(e.message || e)) ? ' ' + netHint(b2) : '';
+            T.toast('Modely sa nepodarilo načítať: ' + (e.message || e) + extra, { duration: 6000 });
+          }
         };
         q('aiFetchModels').addEventListener('click', fetchModels);
         q('aiTest').addEventListener('click', async () => {
@@ -501,7 +537,10 @@
             const j = await res.json().catch(() => null);
             if (!res.ok) throw new Error((j && j.error && (j.error.message || j.error)) || ('HTTP ' + res.status));
             T.toast('Spojenie funguje ✓');
-          } catch (e) { T.toast('Spojenie zlyhalo: ' + (e.message || e) + ' (CORS / kľúč / model?)', { duration: 5000 }); }
+          } catch (e) {
+            const extra = /Failed to fetch|NetworkError|Load failed/i.test(String(e.message || e)) ? ' ' + netHint(b) : '';
+            T.toast('Spojenie zlyhalo: ' + (e.message || e) + extra, { duration: 6500 });
+          }
         });
         el.querySelector('[data-save]').addEventListener('click', async () => {
           const cur = collect();
