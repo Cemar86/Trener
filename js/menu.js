@@ -78,6 +78,11 @@
     fan.setAttribute('aria-expanded', 'true');
     fan.tabIndex = 0;
     document.body.classList.add('menu-open');
+    fan.classList.remove('opening');
+    void fan.offsetWidth;
+    fan.classList.add('opening');
+    clearTimeout(fan._openTimer);
+    fan._openTimer = setTimeout(() => fan.classList.remove('opening'), 1000);
   }
 
   function closeFan() {
@@ -87,11 +92,23 @@
     fan.setAttribute('aria-expanded', 'false');
     fan.tabIndex = -1;
     document.body.classList.remove('menu-open');
+    fan.classList.remove('opening');
+    clearTimeout(fan._openTimer);
   }
 
   function switchDir(dir) {
+    fan.classList.remove('opening');
+    clearTimeout(fan._openTimer);
     index = (index + dir + MENU.length) % MENU.length;
     applyFan(0, 0);
+    const front = cards[index];
+    if (front) {
+      front.classList.remove('pop');
+      void front.offsetWidth;
+      front.classList.add('pop');
+      clearTimeout(front._popTimer);
+      front._popTimer = setTimeout(() => front.classList.remove('pop'), 450);
+    }
   }
 
   function moveFan(e) {
@@ -157,7 +174,7 @@
     if (open) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     suppressClick = false;
-    hintDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
+    hintDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, t0: performance.now() };
   });
   window.addEventListener('pointermove', (e) => {
     if (!hintDrag || e.pointerId !== hintDrag.id) return;
@@ -174,7 +191,8 @@
     if (d.moved) {
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 400);
-      if (Math.abs(d.dx) < 12 && d.dy < -OPEN_PX) openFan();
+      const fast = performance.now() - d.t0 < 260;
+      if (Math.abs(d.dx) < 12 && (d.dy < -OPEN_PX || (fast && d.dy < -8))) openFan();
     }
   });
   hint.addEventListener('click', (e) => {

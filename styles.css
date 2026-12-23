@@ -64,6 +64,7 @@ a{color:var(--accent)}
   -webkit-overflow-scrolling:touch;
   padding:calc(var(--safe-t) + 22px) max(var(--pad), env(safe-area-inset-right)) calc(76px + var(--safe-b)) max(var(--pad), env(safe-area-inset-left));
   scrollbar-width:none;
+  transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .35s ease;
 }
 #view::-webkit-scrollbar{display:none}
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 2px rgba(143,224,242,.95);border-radius:6px;transition:opacity .25s;z-index:80}
@@ -302,7 +303,10 @@ select.input option{background:#0a3a54;color:#eef7f9}
   animation:hintIdle 3.4s ease-in-out infinite}
 .tab-hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .tab-hint:active{background:rgba(6,34,50,.82);transform:translateX(-50%) scale(.97)}
-body.menu-open .tab-hint{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(10px);animation:none}
+body.menu-open .tab-hint{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(10px) scale(.92);animation:none}
+#veil{position:absolute;inset:0;background:rgba(3,18,28,.5);opacity:0;pointer-events:none;z-index:20;transition:opacity .35s ease}
+body.menu-open #veil{opacity:1;pointer-events:auto}
+body.menu-open #view{transform:scale(.985) translateY(8px);opacity:.8}
 @keyframes hintIdle{0%,100%{opacity:.5}50%{opacity:.95}}
 @media (prefers-reduced-motion:reduce){.tab-hint{animation:none;opacity:.85}}
 
@@ -506,14 +510,23 @@ body.menu-open .tab-hint{opacity:0;pointer-events:none;transform:translateX(-50%
 .tiny-ic{width:15px;height:15px;vertical-align:-2px}
 
 /* ---------- spodné menu ako fan kár ---------- */
-#menuFan{--fan-bottom:calc(58px + var(--safe-b));position:absolute;left:0;right:0;bottom:var(--fan-bottom);height:min(54dvh,430px);overflow:hidden;touch-action:none;z-index:25;transform:translateY(calc(100% + var(--fan-bottom) + 40px));transition:transform .3s cubic-bezier(.22,1,.36,1);will-change:transform}
-#menuFan.open{transform:translateY(0)}
+#menuFan{--fan-bottom:calc(58px + var(--safe-b));position:absolute;left:0;right:0;bottom:var(--fan-bottom);height:min(54dvh,430px);overflow:hidden;touch-action:none;z-index:25;transform:translateY(calc(100% + var(--fan-bottom) + 40px)) scale(.97) rotate(-.35deg);transition:transform .38s cubic-bezier(.5,0,.8,.4);will-change:transform}
+#menuFan.open{transform:translateY(0) scale(1) rotate(0);transition:transform .5s cubic-bezier(.34,1.45,.64,1)}
 .mf-handle{display:none;position:absolute;left:0;right:0;top:0;height:30px;z-index:60;cursor:grab}
 .mf-handle span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:5px;border-radius:99px;background:rgba(238,247,249,.35)}
 #menuFan.open .mf-handle{display:block}
 .mf-fan{position:absolute;left:var(--pad);right:var(--pad);top:26px;bottom:0}
-.mcard{position:absolute;left:50%;bottom:0;width:min(64%,270px);height:calc(100% - 8px);transform-origin:50% 100%;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(17,88,112,.97),rgba(6,40,58,.98));box-shadow:0 16px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .3s cubic-bezier(.34,1.25,.64,1),opacity .3s;will-change:transform;cursor:pointer;touch-action:pan-y;color:var(--fg)}
+.mcard{position:absolute;left:50%;bottom:0;width:min(64%,270px);height:calc(100% - 8px);transform-origin:50% 100%;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(17,88,112,.97),rgba(6,40,58,.98));box-shadow:0 16px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .42s cubic-bezier(.34,1.45,.64,1),opacity .3s;will-change:transform;cursor:pointer;touch-action:pan-y;color:var(--fg)}
 .dragging .mcard{transition:none}
+.mcard.pop{animation:cardPop .42s cubic-bezier(.34,1.45,.64,1)}
+#menuFan.opening .mcard{animation:cardIn .62s cubic-bezier(.2,1.25,.35,1) both}
+#menuFan.opening .mcard:nth-child(1){animation-delay:.02s}
+#menuFan.opening .mcard:nth-child(2){animation-delay:.07s}
+#menuFan.opening .mcard:nth-child(3){animation-delay:.12s}
+#menuFan.opening .mcard:nth-child(4){animation-delay:.17s}
+#menuFan.opening .mcard:nth-child(5){animation-delay:.22s}
+@keyframes cardPop{0%{scale:1.09}100%{scale:1}}
+@keyframes cardIn{0%{translate:0 70px;scale:.86}100%{translate:0 0;scale:1}}
 .mcard .mi{font-size:26px;display:flex;line-height:1}
 .mcard .ml{font-size:13.5px;font-weight:600;white-space:nowrap}
 .mcard.side{opacity:.85}
