@@ -1,6 +1,7 @@
-/* Spodné menu ako fan kár: lišta sa nezobrazuje, jemný ukazovátor "swipe nahor"
-   na dne. Swipe nahor (alebo tap na ukazovátor) vysúva menu do veja 5 kár;
-   ľavo/pravo prepína karty, tap otvorí obrazovku, swipe dole/handle vrátia menu. */
+/* Spodné menu ako riadok mincí v modrame paneli: lišta sa nezobrazuje,
+   jemný ukazovátor "swipe nahor" na dne. Swipe nahor (alebo tap na ukazovátor)
+   vysúva menu; v paneli sú 5 mincí a vidí sa 3; ľavo/pravo presúva karusel,
+   tap otvorí obrazovku, swipe dole/handle/handle vrátia menu. */
 (function () {
   const T = window.T;
   const MENU = [
@@ -65,21 +66,22 @@
 
   const fan = document.getElementById('menuFan');
   const fanEl = document.getElementById('mfFan');
+  const row = document.getElementById('coinRow');
   const hint = document.getElementById('tabHint');
   const view = document.getElementById('view');
   const veil = document.getElementById('veil');
-  if (!fan || !fanEl || !hint || !view || !veil) return;
+  if (!fan || !fanEl || !row || !hint || !view || !veil) return;
 
-  const OPEN_PX = 18;   // citlivejší prah na vysunutie
+  const OPEN_PX = 18;
   const CLOSE_PX = 60;
-  const SWITCH_PX = 28;  // jeden rýchly swipe ľavo/pravo prepne kartu
+  const SWITCH_PX = 28;
+  const VISIBLE = 3;
 
   let open = false;
   let index = 0;
   let drag = null;
   let hintDrag = null;
   let suppressClick = false;
-  let cards = [];
   let built = false;
 
   function currentKey() {
@@ -90,33 +92,32 @@
     return i < 0 ? 0 : i;
   }
 
-  function buildCards() {
+  function buildCoins() {
     if (built) return;
-    fanEl.innerHTML = MENU.map((m) =>
-      '<div class="mcard' + (m.key === currentKey() ? ' front' : ' side') + '" data-tab="' + m.key + '" role="button" tabindex="-1" aria-label="' + T.esc(m.label) + '" style="--ac:' + m.color + '">' +
-        '<span class="ma" aria-hidden="true">' + ART[m.key] + '</span>' +
-        '<span class="ml">' + T.esc(m.label) + '</span>' +
-      '</div>'
+    row.innerHTML = MENU.map((m) =>
+      '<button class="coin' + (m.key === currentKey() ? ' front' : ' side') + '" data-tab="' + m.key + '" style="--ac:' + m.color + '" aria-label="' + T.esc(m.label) + '">' +
+        '<span class="ci" aria-hidden="true">' + ART[m.key] + '</span>' +
+        '<span class="cl">' + T.esc(m.label) + '</span>' +
+      '</button>'
     ).join('');
-    cards = Array.prototype.slice.call(fanEl.children);
     built = true;
   }
 
-  function applyFan(dx, dy) {
-    const narrow = window.innerWidth < 360;
-    cards.forEach((el, i) => {
-      const off = i - index;
-      const front = off === 0;
-      const rot = off * (Math.abs(off) === 2 ? (narrow ? -3.5 : -5) : (narrow ? -3 : -4));
-      const tx = off * (narrow ? 18 : 20);
-      const sc = front ? 1 : (Math.abs(off) === 1 ? 0.93 : 0.85);
-      el.style.height = front ? 'calc(100% - 8px)' : 'calc(100% - 66px)';
-      el.style.bottom = front ? '0' : '28px';
-      el.style.transform = 'translate(-50%,0) translateX(' + (tx + (dx || 0) * 0.3).toFixed(1) + 'px) translateY(' + ((dy || 0) * 0.35).toFixed(1) + 'px) rotate(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
-      el.classList.toggle('front', front);
-      el.classList.toggle('side', !front);
-      el.style.zIndex = String(100 - Math.abs(off));
-      el.setAttribute('aria-current', front ? 'true' : 'false');
+  function stepPx() {
+    const c = row.children[0];
+    if (!c) return 0;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    return c.offsetWidth + gap;
+  }
+
+  function applyCoins(dx, dy) {
+    const step = stepPx();
+    const off = Math.min(Math.max(index - 1, 0), MENU.length - VISIBLE);
+    row.style.transform = 'translate3d(' + (-(off * step) + (dx || 0) * 0.35).toFixed(1) + 'px,0,0) translateY(' + ((dy || 0) * 0.35).toFixed(1) + 'px)';
+    Array.prototype.forEach.call(row.children, (el, i) => {
+      el.classList.toggle('front', i === index);
+      el.classList.toggle('side', i !== index);
+      el.setAttribute('aria-current', i === index ? 'true' : 'false');
     });
   }
 
@@ -124,8 +125,8 @@
     if (open) return;
     open = true;
     index = idxOf(currentKey());
-    buildCards();
-    applyFan(0, 0);
+    buildCoins();
+    applyCoins(0, 0);
     fan.classList.add('open');
     fan.setAttribute('aria-expanded', 'true');
     fan.tabIndex = 0;
@@ -148,12 +149,12 @@
     clearTimeout(fan._openTimer);
   }
 
-  function switchDir(dir) {
+  function switchCoin(dir) {
     fan.classList.remove('opening');
     clearTimeout(fan._openTimer);
     index = (index + dir + MENU.length) % MENU.length;
-    applyFan(0, 0);
-    const front = cards[index];
+    applyCoins(0, 0);
+    const front = row.children[index];
     if (front) {
       front.classList.remove('pop');
       void front.offsetWidth;
@@ -163,7 +164,7 @@
     }
   }
 
-  function moveFan(e) {
+  function moveCoin(e) {
     const d = drag;
     if (!d || e.pointerId !== d.id) return;
     const dx = e.clientX - d.x;
@@ -171,26 +172,26 @@
     if (!d.moved && Math.hypot(dx, dy) > 8) d.moved = true;
     d.dx = dx;
     d.dy = dy;
-    if (d.moved) fanEl.classList.add('dragging');
-    if (open) applyFan(dx, dy);
+    if (d.moved) fan.classList.add('dragging');
+    if (open) applyCoins(dx, dy);
   }
 
-  function upFan(e) {
+  function upCoin(e) {
     const d = drag;
     if (!d || e.pointerId !== d.id) return;
     drag = null;
-    window.removeEventListener('pointermove', moveFan);
-    window.removeEventListener('pointerup', upFan);
-    window.removeEventListener('pointercancel', upFan);
+    window.removeEventListener('pointermove', moveCoin);
+    window.removeEventListener('pointerup', upCoin);
+    window.removeEventListener('pointercancel', upCoin);
     if (!d.moved) return;
-    fanEl.classList.remove('dragging');
+    fan.classList.remove('dragging');
     if (open) {
       if (d.dy > CLOSE_PX) closeFan();
       else {
         const fast = performance.now() - d.t0 < 420;
         const switchX = fast ? 22 : SWITCH_PX;
-        if (Math.abs(d.dx) > switchX) switchDir(d.dx < 0 ? 1 : -1);
-        else applyFan(0, 0);
+        if (Math.abs(d.dx) > switchX) switchCoin(d.dx < 0 ? 1 : -1);
+        else applyCoins(0, 0);
       }
     }
     suppressClick = true;
@@ -200,15 +201,15 @@
   fan.addEventListener('pointerdown', (e) => {
     if (!open) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    suppressClick = false; /* nový dotyek zahazuje click z predchádzajúceho ťahu */
+    suppressClick = false;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, t0: performance.now() };
-    window.addEventListener('pointermove', moveFan);
-    window.addEventListener('pointerup', upFan);
-    window.addEventListener('pointercancel', upFan);
+    window.addEventListener('pointermove', moveCoin);
+    window.addEventListener('pointerup', upCoin);
+    window.addEventListener('pointercancel', upCoin);
   });
 
   fanEl.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-tab]');
+    const el = e.target.closest('.coin');
     if (!el) return;
     if (suppressClick) { suppressClick = false; return; }
     const key = el.dataset.tab;
@@ -287,7 +288,7 @@
 
   fan.setAttribute('tabindex', '-1');
   fan.setAttribute('role', 'region');
-  fan.setAttribute('aria-label', 'Menu karty');
+  fan.setAttribute('aria-label', 'Menu mincí');
   fan.addEventListener('keydown', (e) => {
     if (!open) {
       if (e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
@@ -297,16 +298,16 @@
       }
       return;
     }
-    if (e.key === 'ArrowRight') { e.preventDefault(); switchDir(1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); switchDir(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); switchCoin(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); switchCoin(-1); }
     else if (e.key === 'ArrowDown' || e.key === 'Escape') { e.preventDefault(); closeFan(); hint.focus(); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); T.go(MENU[index].key); closeFan(); }
   });
 
   /* swipe nahor na ukazovátore je jediný spôsob otvorenia; obsah sa roluje bez otvorenia */
 
-  /* pri zmene trasy (napr. späť) sa fan pri ďalšom otvorení prispôsobí */
+  /* pri zmene trasy (napr. späť) sa karusel pri ďalšom otvorení prispôsobí */
   window.addEventListener('hashchange', () => {
-    if (open) { index = idxOf(currentKey()); applyFan(0, 0); }
+    if (open) { index = idxOf(currentKey()); applyCoins(0, 0); }
   });
 })();
