@@ -533,3 +533,6 @@ select.input option{background:#0a3a54;color:#eef7f9}
 .db-tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .db-tx i{font-size:11px;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .db-ct{flex:none;font-size:20px;color:var(--dim)}
+
+/* kartárna je len na Dnes */
+#deck.deck-hidden{display:none}

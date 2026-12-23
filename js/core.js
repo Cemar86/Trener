@@ -260,6 +260,8 @@
     });
     if (scr.mount) scr.mount(view, T.route.params || {});
     if (scr.after) scr.after(view);
+    const deck = document.getElementById('deck');
+    if (deck) deck.classList.toggle('deck-hidden', T.route.name !== 'home');
   };
   window.addEventListener('popstate', () => {
     const name = (location.hash || '#/home').replace('#/', '') || 'home';
