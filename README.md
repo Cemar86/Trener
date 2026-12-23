@@ -14,6 +14,8 @@ python3 -m http.server 8777 --bind 127.0.0.1
 # otvor http://127.0.0.1:8777/index.html
 ```
 
+Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (očakáva Python v `C:\Python315\python.exe`) a otvorí Edge v app režime bez adresného riadku.
+
 Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať → Pridať na plochu). Appka potom funguje offline.
 
 ## Čo obsahuje
