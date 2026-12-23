@@ -18,6 +18,22 @@ Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (oč
 
 Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať → Pridať na plochu). Appka potom funguje offline.
 
+## iPhone (PWA)
+
+1. Otvor adresu v **Safari** na iPhone (musí byť HTTPS, napr. `https://cemar86.github.io/Trener/`).
+2. **Zdieľať → Pridať na plochu** → *Pridať*. Appka sa spustí na celú obrazovku bez adresného riadku (standalone), s vlastnou splash obrazovkou a ikonou.
+3. Funguje aj **offline** (service worker si pri prvom načítaní stiahne celý shell).
+
+Čo je pre iOS pripravené:
+- `viewport-fit=cover` + `env(safe-area-inset-*)` (obsah pod Dynamic Island / home indikátorom sa neprekrýva), `apple-mobile-web-app-status-bar-style=black-translucent` (tmavý gradient pod stavovým riadkom).
+- `apple-touch-icon` 180 px a **11 splash obrazoviek** (`apple-touch-startup-image`, 320–440 pt, @2x/@3x, generované cez `scripts/make-splash.py`).
+- Vstupy majú 16 px (Safari pri fokuse nezoomuje), tlačidlá `touch-action: manipulation` (žiadne oneskorenie / dvojklik-zoom).
+- Zvuk a hlas (sk-SK) sa „odemknú" prvým dotykom (`T.unlockMedia`), takže časovač pípa aj hovorí aj po uzamknutí obrazovky a návrate.
+- iOS nemá `navigator.vibrate` → namiesto vibrácií blikne rám obrazovky (vizuálna haptika).
+- Clean `display: standalone`, `orientation: portrait`, `id: ./`, `display_override`.
+
+Obmedzenia iOS PWA: Apple Health / HealthKit sa nedá čítať priamo z webu — použi import JSON/CSV cez iOS Skratku (`docs/HEALTH_IMPORT.md`); Apple Watch dáta sa do appky dostanú rovnako cez ten súbor. Notifikácie na pozadí (Web Push) appka nepoužíva.
+
 ## Čo obsahuje
 
 | Modul | Funkcie |

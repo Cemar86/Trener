@@ -1,6 +1,6 @@
 /* Tréner – service worker (offline-first shell, network-first navigation) */
-const CACHE = 'trener-v2';
-const V = 2;
+const CACHE = 'trener-v3';
+const V = 3;
 const ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,18 @@ const ASSETS = [
   './js/health.js?v=' + V,
   './js/ai.js?v=' + V,
   './js/settings.js?v=' + V,
-  './js/app.js?v=' + V
+  './js/app.js?v=' + V,
+  './splash/splash-1320x2868.png',
+  './splash/splash-1206x2622.png',
+  './splash/splash-1290x2796.png',
+  './splash/splash-1179x2556.png',
+  './splash/splash-1284x2778.png',
+  './splash/splash-1170x2532.png',
+  './splash/splash-1125x2436.png',
+  './splash/splash-1242x2688.png',
+  './splash/splash-828x1792.png',
+  './splash/splash-750x1334.png',
+  './splash/splash-640x1136.png'
 ];
 
 self.addEventListener('install', (e) => {

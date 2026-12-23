@@ -355,10 +355,35 @@
 
   /* --------------------------- Audio / haptika ----------------------- */
   let audioCtx = null;
+  let speechWarmed = false;
+  let hapticTimer = null;
+  // iOS: AudioContext aj speechSynthesis treba „odemknúť" v rámci gesta používateľa,
+  // inak zostanú zablokované (beep/voice by po štarte ticho zlyhali).
+  T.unlockMedia = () => {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { /* bez zvuku */ }
+    try {
+      if (!speechWarmed && 'speechSynthesis' in window) {
+        speechWarmed = true;
+        const w = new SpeechSynthesisUtterance(' ');
+        w.volume = 0.01; w.lang = 'sk-SK';
+        speechSynthesis.speak(w);
+      }
+    } catch (e) { /* bez hlasu */ }
+  };
+  if (typeof document !== 'undefined') {
+    ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, T.unlockMedia, { passive: true }));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') T.unlockMedia();
+    });
+  }
   T.beep = (freq, dur, vol) => {
     if (!S.data.settings.sound) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = 'sine'; o.frequency.value = freq || 880;
       g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
@@ -370,7 +395,13 @@
   };
   T.haptic = (pattern) => {
     if (!S.data.settings.haptics) return;
-    if (navigator.vibrate) { try { navigator.vibrate(pattern || 30); } catch (e) { /* ignore */ } }
+    if (navigator.vibrate) { try { navigator.vibrate(pattern || 30); } catch (e) { /* ignore */ } return; }
+    // iOS Safari nemá navigator.vibrate → vizuálny záblesk rámu ako náhrada
+    const app = document.getElementById('app');
+    if (!app) return;
+    app.classList.add('flash');
+    clearTimeout(hapticTimer);
+    hapticTimer = setTimeout(() => app.classList.remove('flash'), 240);
   };
   let skVoice = null;
   T.speak = (text) => {
@@ -381,6 +412,7 @@
       const vs = speechSynthesis.getVoices();
       if (!skVoice && vs.length) skVoice = vs.find((v) => /^sk/i.test(v.lang)) || null;
       if (skVoice) u.voice = skVoice;
+      speechSynthesis.cancel();
       speechSynthesis.speak(u);
     } catch (e) { /* ignore */ }
   };
