@@ -25,7 +25,7 @@ Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať →
 3. Funguje aj **offline** (service worker si pri prvom načítaní stiahne celý shell).
 
 Čo je pre iOS pripravené:
-- `viewport-fit=cover` + `env(safe-area-inset-*)` (obsah pod Dynamic Island / home indikátorom sa neprekrýva), `apple-mobile-web-app-status-bar-style=black-translucent` (tmavý gradient pod stavovým riadkom).
+- `viewport-fit=cover` + `env(safe-area-inset-*)` (obsah pod Dynamic Island / home indikátorom sa neprekrýva), `apple-mobile-web-app-status-bar-style=black-translucent` (tmavý gradient pod stavovým riadkom); `<meta name="viewport" ... viewport-fit=cover>`, `theme-color #0b222d` a Apple PWA tagy; `html`/`body` má `min-height:100dvh` a gradient priamo na sebe, takže žiadne čierne pásmo; `#app` je plná obrazovka.
 - `apple-touch-icon` 180 px a **11 splash obrazoviek** (`apple-touch-startup-image`, 320–440 pt, @2x/@3x, generované cez `scripts/make-splash.py`).
 - Vstupy majú 16 px (Safari pri fokuse nezoomuje), tlačidlá `touch-action: manipulation` (žiadne oneskorenie / dvojklik-zoom).
 - Zvuk a hlas (sk-SK) sa „odemknú" prvým dotykom (`T.unlockMedia`), takže časovač pípa aj hovorí aj po uzamknutí obrazovky a návrate.
@@ -39,7 +39,7 @@ Obmedzenia iOS PWA: Apple Health / HealthKit sa nedá čítať priamo z webu —
 | Modul | Funkcie |
 |---|---|
 | **Dnes** (domov) | pozdrav, veľké hodiny, pripravenosť s bodkovaným metrom, mriežka modulov, dnešný/najbližší tréning s ovládaním |
-| **Menu karty** (skryté spodné menu) | u dna je len jemný ukazovátor „swipe nahor“; menu sa otvára len z neho (tap alebo swipe nahor) — swipe/rolovanie obsahu neotvorí; v modrame paneli s modrým rámom vysúva 5 mincí (Dnes, Kalendár, AI, Zdravie, Nastavenia) a vidí sa 3; každá karta je kolečko s ilustráciou SVG a farebným akcentom; jeden rýchly swipe ľavo/pravo (flick 22 px, pomaly 28 px) presúva karusel, tap otvorí obrazovku; zatvorenie je swipe dolom alebo tap aj na tmavej ploche, prípadne swipe dole/handle |
+| **Menu kolečko** (spodné, stále viditeľné) | framelessné kruhové glassmorfické tlačidlá (Návyky, Kalendár, Zdravie, Nastavenia) s bielymi line SVG ikonami a podpismi pod kolečkami; horizontálny scroll-snap karusel; aktivne v strede (scale 1.15, modrý glow, bold biely label); ďalšie sa podľa vzdialenosti zmenšujú na 0.85 a zmiernia na 0.60, aujú po dotted arc; tap na okrúhle preklopí do stredu, tap na aktívne naviguje; dolný padding `calc(16px + env(safe-area-inset-bottom))` |
 | **Izometria** | knižnica cvikov (pridať/upraviť/zmazať/zoradiť), parametre výdrž/série/pauza/oddych/RPE, prehrávač s 5 s prípravou, zvukom, hlasom (sk-SK) a vibráciami (upozornenie každých 15 s, posledných 5 s), skoré ukončenie série / +15 s, RPE po cviku, história s rekordmi |
 | **Bežiaci pás** | živý časovač, rýchlosť a sklon, šablóny (regeneračná chôdza 45 min @ 7 km/h, chôdza do kopca…), výpočet vzdialenosti, kalórií (MET) a záťaže, história s úpravou a mazaním |
 | **Beh** | 3 adaptívne plány (Cooper 8 týž., 5 km 8 týž., polmaratón 12 týž. s deloadmi a taperom), týždňový prehľad, zápis výsledku, presun, náhrada (chôdza na páse / regenerácia / voľno), úprava tréningu, testy (12 min, 5 km) a automatický prepočet tempa (p12/p5k/intervaly/prah/polmaratón/ľahko/dlhý) + predikcie a VO2max |

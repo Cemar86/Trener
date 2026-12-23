@@ -1,6 +1,6 @@
 /* Tréner – service worker (offline-first shell, network-first navigation) */
-const CACHE = 'trener-v18';
-const V = 18;
+const CACHE = 'trener-v27';
+const V = 27;
 const ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const ASSETS = [
   './js/ai.js?v=' + V,
   './js/settings.js?v=' + V,
   './js/app.js?v=' + V,
+  './js/menu.js?v=' + V,
   './splash/splash-1320x2868.png',
   './splash/splash-1206x2622.png',
   './splash/splash-1290x2796.png',

@@ -1,313 +1,154 @@
-/* Spodné menu ako riadok mincí v modrame paneli: lišta sa nezobrazuje,
-   jemný ukazovátor "swipe nahor" na dne. Swipe nahor (alebo tap na ukazovátor)
-   vysúva menu; v paneli sú 5 mincí a vidí sa 3; ľavo/pravo presúva karusel,
-   tap otvorí obrazovku, swipe dole/handle/handle vrátia menu. */
+/* Spodné framelessné kruhové kolečko — horizontálny scroll-snap karusel,
+   aktivne v strede (scale 1.15, modrý glow), dotknutie okrúhla preklopí do stredu
+   a dotknutie aktívneho prejdu na danú obrazovku. */
 (function () {
+  'use strict';
   const T = window.T;
-  const MENU = [
-    { key: 'home', label: 'Dnes', color: '#ffd479' },
-    { key: 'calendar', label: 'Kalendár', color: '#7cd7ff' },
-    { key: 'ai', label: 'AI', color: '#b9a4ff' },
-    { key: 'health', label: 'Zdravie', color: '#7ee2b8' },
-    { key: 'settings', label: 'Nastavenia', color: '#ffb37a' }
-  ];
-  const TRAIN = ['iso', 'treadmill', 'run', 'habits', 'test', 'race'];
+  const menu = document.getElementById('wheelMenu');
+  const track = document.getElementById('wheelTrack');
+  if (!T || !menu || !track) return;
 
-  const ART = {
-    home: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="agHome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd479" stop-opacity=".35"/><stop offset="1" stop-color="#ffd479" stop-opacity="0"/></linearGradient></defs>' +
-      '<circle cx="60" cy="64" r="46" fill="url(#agHome)"/>' +
-      '<circle cx="60" cy="50" r="15" fill="#ffd479"/>' +
-      '<g stroke="#ffd479" stroke-width="2.5" stroke-linecap="round" opacity=".85">' +
-        '<path d="M60 24v-8M60 76v8M34 38l-7-7M86 38l7-7M30 56h-8M90 56h8"/>' +
-      '</g>' +
-      '<path d="M14 90c12-12 24-12 36 0s24 12 36 0 18-6 24-6v32H14z" fill="#0e3a4a"/>' +
-      '<path d="M14 92c16-10 32-10 48 0s32 10 48 0" stroke="#7ee2b8" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-    '</svg>',
-    calendar: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="agCal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cd7ff" stop-opacity=".32"/><stop offset="1" stop-color="#7cd7ff" stop-opacity="0"/></linearGradient></defs>' +
-      '<circle cx="60" cy="62" r="46" fill="url(#agCal)"/>' +
-      '<rect x="24" y="28" width="72" height="66" rx="10" fill="#0d3548" stroke="#7cd7ff" stroke-width="2.5"/>' +
-      '<path d="M24 46h72M42 28v14M78 28v14" stroke="#7cd7ff" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<rect x="36" y="56" width="24" height="20" rx="4" fill="#ffd479"/>' +
-      '<path d="M52 62h12M52 70h12" stroke="#0d3548" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M70 58h10M70 68h10M70 78h10" stroke="#7cd7ff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>' +
-    '</svg>',
-    ai: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="agAi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a4ff" stop-opacity=".34"/><stop offset="1" stop-color="#b9a4ff" stop-opacity="0"/></linearGradient></defs>' +
-      '<circle cx="60" cy="62" r="46" fill="url(#agAi)"/>' +
-      '<g stroke="#b9a4ff" stroke-width="2" opacity=".8">' +
-        '<path d="M60 62 34 38M60 62l28-8M60 62l-22 24M60 62l24 18"/>' +
-      '</g>' +
-      '<circle cx="60" cy="62" r="9" fill="#b9a4ff"/>' +
-      '<g fill="#e6dbff">' +
-        '<circle cx="34" cy="38" r="5"/><circle cx="88" cy="54" r="5"/><circle cx="38" cy="86" r="5"/><circle cx="84" cy="80" r="5"/>' +
-      '</g>' +
-      '<path d="M60 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd479" opacity=".9"/>' +
-    '</svg>',
-    health: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="agHeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee2b8" stop-opacity=".3"/><stop offset="1" stop-color="#7ee2b8" stop-opacity="0"/></linearGradient></defs>' +
-      '<circle cx="60" cy="62" r="46" fill="url(#agHeal)"/>' +
-      '<rect x="20" y="30" width="80" height="62" rx="16" fill="#0d352b" stroke="#7ee2b8" stroke-width="2.5"/>' +
-      '<path d="M28 64h14l7-16 11 24 9-20 7 12h16" stroke="#7ee2b8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="88" cy="46" r="6" fill="#ffd479" opacity=".9"/>' +
-    '</svg>',
-    settings: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="agSet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb37a" stop-opacity=".32"/><stop offset="1" stop-color="#ffb37a" stop-opacity="0"/></linearGradient></defs>' +
-      '<circle cx="60" cy="62" r="46" fill="url(#agSet)"/>' +
-      '<g stroke="#ffb37a" stroke-width="3" stroke-linecap="round" opacity=".85">' +
-        '<path d="M24 42h72M24 62h72M24 82h72"/>' +
-      '</g>' +
-      '<g fill="#0d2b38" stroke="#ffb37a" stroke-width="3">' +
-        '<circle cx="46" cy="42" r="8"/><circle cx="78" cy="62" r="8"/><circle cx="60" cy="82" r="8"/>' +
-      '</g>' +
-    '</svg>'
-  };
+  const cells = Array.from(track.querySelectorAll('.wheel-cell'));
+  if (!cells.length) return;
 
-  const fan = document.getElementById('menuFan');
-  const fanEl = document.getElementById('mfFan');
-  const row = document.getElementById('coinRow');
-  const hint = document.getElementById('tabHint');
-  const view = document.getElementById('view');
-  const veil = document.getElementById('veil');
-  if (!fan || !fanEl || !row || !hint || !view || !veil) return;
+  const ORDER = ['habits', 'calendar', 'health', 'settings'];
+  const ACTIVE_SCALE = 1.15;
+  const IDLE_SCALE = 0.85;
+  const ACTIVE_OPACITY = 1;
+  const IDLE_OPACITY = 0.6;
+  const DRIFT = 26; // px dolu pre vzdialené kolečka
 
-  const OPEN_PX = 18;
-  const CLOSE_PX = 60;
-  const SWITCH_PX = 28;
-  const VISIBLE = 3;
+  let activeIndex = 0;
+  let lastRoute = null;
+  let initialized = false;
 
-  let open = false;
-  let index = 0;
-  let drag = null;
-  let hintDrag = null;
-  let suppressClick = false;
-  let built = false;
-
-  function currentKey() {
-    return TRAIN.indexOf(T.route.name) >= 0 ? 'home' : T.route.name;
-  }
-  function idxOf(key) {
-    const i = MENU.findIndex((m) => m.key === key);
-    return i < 0 ? 0 : i;
+  function trackCenter() {
+    const r = track.getBoundingClientRect();
+    return r.left + r.width / 2;
   }
 
-  function buildCoins() {
-    if (built) return;
-    row.innerHTML = MENU.map((m) =>
-      '<button class="coin' + (m.key === currentKey() ? ' front' : ' side') + '" data-tab="' + m.key + '" style="--ac:' + m.color + '" aria-label="' + T.esc(m.label) + '">' +
-        '<span class="ci" aria-hidden="true">' + ART[m.key] + '</span>' +
-        '<span class="cl">' + T.esc(m.label) + '</span>' +
-      '</button>'
-    ).join('');
-    built = true;
+  function cellCenter(cell) {
+    const r = cell.getBoundingClientRect();
+    return r.left + r.width / 2;
   }
 
-  function stepPx() {
-    const c = row.children[0];
-    if (!c) return 0;
-    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-    return c.offsetWidth + gap;
+  function maxScroll() {
+    return Math.max(0, track.scrollWidth - track.clientWidth);
   }
 
-  function applyCoins(dx, dy) {
-    const step = stepPx();
-    const off = Math.min(Math.max(index - 1, 0), MENU.length - VISIBLE);
-    row.style.transform = 'translate3d(' + (-(off * step) + (dx || 0) * 0.35).toFixed(1) + 'px,0,0) translateY(' + ((dy || 0) * 0.35).toFixed(1) + 'px)';
-    Array.prototype.forEach.call(row.children, (el, i) => {
-      el.classList.toggle('front', i === index);
-      el.classList.toggle('side', i !== index);
-      el.setAttribute('aria-current', i === index ? 'true' : 'false');
+  function scrollToItem(cell, smooth) {
+    const left = cell.offsetLeft - track.clientWidth / 2 + cell.offsetWidth / 2;
+    const max = maxScroll();
+    const target = Math.max(0, Math.min(max, left));
+    track.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  function indexForRoute() {
+    const name = T.route && T.route.name ? T.route.name : '';
+    const index = ORDER.indexOf(name);
+    return index < 0 ? 0 : index;
+  }
+
+  function closestIndex() {
+    const center = trackCenter();
+    let best = 0;
+    let bestDist = Infinity;
+    cells.forEach((cell, i) => {
+      const d = Math.abs(cellCenter(cell) - center);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    return best;
+  }
+
+  function update() {
+    const center = trackCenter();
+    const distances = cells.map((cell) => Math.abs(cellCenter(cell) - center));
+    const max = Math.max(1, ...distances);
+    const best = closestIndex();
+
+    cells.forEach((cell, i) => {
+      const t = Math.min(1, distances[i] / max);
+      const item = cell.querySelector('.wheel-item');
+      const scale = ACTIVE_SCALE - (ACTIVE_SCALE - IDLE_SCALE) * t;
+      const opacity = ACTIVE_OPACITY - (ACTIVE_OPACITY - IDLE_OPACITY) * t;
+      const y = DRIFT * t * t;
+
+      if (item) item.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      cell.style.opacity = opacity.toFixed(4);
+      cell.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+
+      const on = i === best;
+      cell.classList.toggle('is-active', on);
+      if (on) activeIndex = i;
+      const button = cell.querySelector('.wheel-item');
+      if (button) button.setAttribute('aria-current', on ? 'true' : 'false');
     });
   }
 
-  function openFan() {
-    if (open) return;
-    open = true;
-    index = idxOf(currentKey());
-    buildCoins();
-    applyCoins(0, 0);
-    fan.classList.add('open');
-    fan.setAttribute('aria-expanded', 'true');
-    fan.tabIndex = 0;
-    document.body.classList.add('menu-open');
-    fan.classList.remove('opening');
-    void fan.offsetWidth;
-    fan.classList.add('opening');
-    clearTimeout(fan._openTimer);
-    fan._openTimer = setTimeout(() => fan.classList.remove('opening'), 1000);
-  }
-
-  function closeFan() {
-    if (!open) return;
-    open = false;
-    fan.classList.remove('open');
-    fan.setAttribute('aria-expanded', 'false');
-    fan.tabIndex = -1;
-    document.body.classList.remove('menu-open');
-    fan.classList.remove('opening');
-    clearTimeout(fan._openTimer);
-  }
-
-  function switchCoin(dir) {
-    fan.classList.remove('opening');
-    clearTimeout(fan._openTimer);
-    index = (index + dir + MENU.length) % MENU.length;
-    applyCoins(0, 0);
-    const front = row.children[index];
-    if (front) {
-      front.classList.remove('pop');
-      void front.offsetWidth;
-      front.classList.add('pop');
-      clearTimeout(front._popTimer);
-      front._popTimer = setTimeout(() => front.classList.remove('pop'), 350);
-    }
-  }
-
-  function moveCoin(e) {
-    const d = drag;
-    if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    if (!d.moved && Math.hypot(dx, dy) > 8) d.moved = true;
-    d.dx = dx;
-    d.dy = dy;
-    if (d.moved) fan.classList.add('dragging');
-    if (open) applyCoins(dx, dy);
-  }
-
-  function upCoin(e) {
-    const d = drag;
-    if (!d || e.pointerId !== d.id) return;
-    drag = null;
-    window.removeEventListener('pointermove', moveCoin);
-    window.removeEventListener('pointerup', upCoin);
-    window.removeEventListener('pointercancel', upCoin);
-    if (!d.moved) return;
-    fan.classList.remove('dragging');
-    if (open) {
-      if (d.dy > CLOSE_PX) closeFan();
-      else {
-        const fast = performance.now() - d.t0 < 420;
-        const switchX = fast ? 22 : SWITCH_PX;
-        if (Math.abs(d.dx) > switchX) switchCoin(d.dx < 0 ? 1 : -1);
-        else applyCoins(0, 0);
-      }
-    }
-    suppressClick = true;
-    setTimeout(() => { suppressClick = false; }, 400);
-  }
-
-  fan.addEventListener('pointerdown', (e) => {
-    if (!open) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    suppressClick = false;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, t0: performance.now() };
-    window.addEventListener('pointermove', moveCoin);
-    window.addEventListener('pointerup', upCoin);
-    window.addEventListener('pointercancel', upCoin);
-  });
-
-  fanEl.addEventListener('click', (e) => {
-    const el = e.target.closest('.coin');
-    if (!el) return;
-    if (suppressClick) { suppressClick = false; return; }
-    const key = el.dataset.tab;
-    closeFan();
-    T.go(key);
-  });
-
-  const handle = fan.querySelector('.mf-handle');
-  if (handle) {
-    handle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (suppressClick) { suppressClick = false; return; }
-      if (open) closeFan();
+  function init() {
+    if (initialized) return;
+    initialized = true;
+    lastRoute = T.route && T.route.name ? T.route.name : '';
+    activeIndex = indexForRoute();
+    scrollToItem(cells[activeIndex], false);
+    update();
+    requestAnimationFrame(() => {
+      scrollToItem(cells[activeIndex], false);
+      update();
     });
   }
 
-  /* tmavá plocha: tap alebo swipe dolom zatvorí menu z kdekoľvek */
-  let veilDrag = null;
-  veil.addEventListener('pointerdown', (e) => {
-    if (!open) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    suppressClick = false;
-    veilDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!veilDrag || e.pointerId !== veilDrag.id) return;
-    const dx = e.clientX - veilDrag.x, dy = e.clientY - veilDrag.y;
-    if (!veilDrag.moved && Math.hypot(dx, dy) > 8) veilDrag.moved = true;
-    veilDrag.dx = dx; veilDrag.dy = dy;
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (!veilDrag || e.pointerId !== veilDrag.id) return;
-    const d = veilDrag; veilDrag = null;
-    if (!d.moved) { closeFan(); return; }
-    if (Math.abs(d.dx) < 40 && d.dy > CLOSE_PX) closeFan();
-  });
-  window.addEventListener('pointercancel', () => { veilDrag = null; });
+  function syncToRoute(smooth) {
+    const name = T.route && T.route.name ? T.route.name : '';
+    if (name === lastRoute) { update(); return; }
+    lastRoute = name;
+    const index = indexForRoute();
+    if (index !== activeIndex) scrollToItem(cells[index], smooth !== false);
+    else update();
+  }
 
-  /* ukazovátor: tap alebo swipe nahor (kratší prah) */
-  hint.addEventListener('pointerdown', (e) => {
-    if (open) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    suppressClick = false;
-    hintDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, t0: performance.now() };
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!hintDrag || e.pointerId !== hintDrag.id) return;
-    const dx = e.clientX - hintDrag.x;
-    const dy = e.clientY - hintDrag.y;
-    if (!hintDrag.moved && Math.hypot(dx, dy) > 8) hintDrag.moved = true;
-    hintDrag.dx = dx;
-    hintDrag.dy = dy;
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (!hintDrag || e.pointerId !== hintDrag.id) return;
-    const d = hintDrag;
-    hintDrag = null;
-    if (d.moved) {
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 400);
-      const fast = performance.now() - d.t0 < 260;
-      if (Math.abs(d.dx) < 12 && (d.dy < -OPEN_PX || (fast && d.dy < -8))) openFan();
-    }
-  });
-  hint.addEventListener('click', (e) => {
-    if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; return; }
-    openFan();
-  });
-  hint.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openFan();
-      fan.focus();
-    }
+  cells.forEach((cell) => {
+    cell.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (cell.classList.contains('is-active')) T.go(cell.dataset.target);
+      else scrollToItem(cell, true);
+    });
   });
 
-  fan.setAttribute('tabindex', '-1');
-  fan.setAttribute('role', 'region');
-  fan.setAttribute('aria-label', 'Menu mincí');
-  fan.addEventListener('keydown', (e) => {
-    if (!open) {
-      if (e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openFan();
-        fan.focus();
-      }
-      return;
-    }
-    if (e.key === 'ArrowRight') { e.preventDefault(); switchCoin(1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); switchCoin(-1); }
-    else if (e.key === 'ArrowDown' || e.key === 'Escape') { e.preventDefault(); closeFan(); hint.focus(); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); T.go(MENU[index].key); closeFan(); }
-  });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('orientationchange', () => setTimeout(update, 120));
+  window.addEventListener('hashchange', () => syncToRoute(true));
+  window.addEventListener('popstate', () => syncToRoute(true));
 
-  /* swipe nahor na ukazovátore je jediný spôsob otvorenia; obsah sa roluje bez otvorenia */
+  // T.render sa volá aj pri startu (boot), keď T.go nie je použité.
+  if (!T.__wheelRenderWrapped && typeof T.render === 'function') {
+    const originalRender = T.render;
+    T.__wheelRenderWrapped = true;
+    T.render = function () {
+      const result = originalRender.apply(this, arguments);
+      syncToRoute(true);
+      return result;
+    };
+  }
 
-  /* pri zmene trasy (napr. späť) sa karusel pri ďalšom otvorení prispôsobí */
-  window.addEventListener('hashchange', () => {
-    if (open) { index = idxOf(currentKey()); applyCoins(0, 0); }
-  });
+  // T.go používa history.pushState, ktorý nevyvolá hashchange — synchronizujeme ručne.
+  if (!T.__wheelMenuWrapped && typeof T.go === 'function') {
+    const originalGo = T.go;
+    T.__wheelMenuWrapped = true;
+    T.go = function (name, params) {
+      const result = originalGo(name, params);
+      syncToRoute(true);
+      return result;
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+  window.addEventListener('load', () => { init(); syncToRoute(false); });
+  // Záloha, ak sa load už pri spustení skriptu stáhl alebo boot narazí neskôr.
+  setTimeout(() => { init(); syncToRoute(false); }, 300);
 })();
