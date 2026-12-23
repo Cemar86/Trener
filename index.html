@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a4a66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tréner">
+<meta name="description" content="Tréner — izometrický tréning, bežiaci pás, bežecké plány, návyky, kalendár, zdravotná analytika a AI tréner.">
+<title>Tréner</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<div id="app">
+  <main id="view" aria-live="polite"></main>
+  <nav id="tabbar" aria-label="Hlavná navigácia">
+    <button class="tab" data-tab="home" aria-label="Dnes">
+      <svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 10.4V20h11.6v-9.6"/></svg>
+      <span>Dnes</span>
+    </button>
+    <button class="tab" data-tab="calendar" aria-label="Kalendár">
+      <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>
+      <span>Kalendár</span>
+    </button>
+    <button class="tab tab-ai" data-tab="ai" aria-label="AI tréner">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.4 5.6 1.6-5.6 1.6L12 17.5l-1.9-5.4L4.5 10.5l5.6-1.6z"/><path d="M18.5 16l.8 2.1 2.2.7-2.2.7-.8 2.1-.8-2.1-2.2-.7 2.2-.7z"/></svg>
+      <span>AI</span>
+    </button>
+    <button class="tab" data-tab="health" aria-label="Zdravie">
+      <svg viewBox="0 0 24 24"><path d="M3 12.5h3.6l2.4-6 4 12 2.4-6H21"/></svg>
+      <span>Zdravie</span>
+    </button>
+    <button class="tab" data-tab="settings" aria-label="Nastavenia">
+      <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h7M15 17h5"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>
+      <span>Nastavenia</span>
+    </button>
+  </nav>
+</div>
+<div id="overlay"></div>
+<div id="sheet-root"></div>
+<div id="player-root"></div>
+<div id="toast-root" aria-live="assertive"></div>
+<script src="js/prompt.js?v=2"></script>
+<script src="js/tools.js?v=2"></script>
+<script src="js/plans.js?v=2"></script>
+<script src="js/core.js?v=2"></script>
+<script src="js/home.js?v=2"></script>
+<script src="js/iso.js?v=2"></script>
+<script src="js/treadmill.js?v=2"></script>
+<script src="js/running.js?v=2"></script>
+<script src="js/habits.js?v=2"></script>
+<script src="js/calendar.js?v=2"></script>
+<script src="js/health.js?v=2"></script>
+<script src="js/ai.js?v=2"></script>
+<script src="js/settings.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
+</body>
+</html>
