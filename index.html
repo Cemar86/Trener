@@ -27,62 +27,47 @@
 <link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 <div id="app">
   <main id="view" aria-live="polite"></main>
-  <nav id="wheelMenu" class="wheel-menu" aria-label="Hlavné menu" inert>
-      <div class="wheel-arc" aria-hidden="true">
-        <svg viewBox="0 0 390 100" preserveAspectRatio="none"><path d="M0 40 C 110 90, 280 90, 390 40"/></svg>
+  <nav id="wheelMenu" class="menu-screen" aria-label="Hlavné menu" inert>
+    <div class="menu-shell">
+      <p class="menu-title">Menu</p>
+      <div class="menu-list">
+        <a class="menu-link" href="#/home" data-target="home">Dnes</a>
+        <a class="menu-link" href="#/iso" data-target="iso">Izometria</a>
+        <a class="menu-link" href="#/treadmill" data-target="treadmill">Bežiaci pás</a>
+        <a class="menu-link" href="#/run" data-target="run">Bežecké plány</a>
+        <a class="menu-link" href="#/habits" data-target="habits">Návyky</a>
+        <a class="menu-link" href="#/calendar" data-target="calendar">Kalendár</a>
+        <a class="menu-link" href="#/health" data-target="health">Zdravie</a>
+        <a class="menu-link" href="#/ai" data-target="ai">AI tréner</a>
+        <a class="menu-link" href="#/settings" data-target="settings">Nastavenia</a>
       </div>
-      <div class="wheel-track" id="wheelTrack">
-        <div class="wheel-cell" data-target="habits">
-          <button class="wheel-item" type="button" aria-label="Návyky">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1 4 4H3"/></svg>
-          </button>
-          <span class="wheel-label">Návyky</span>
-        </div>
-        <div class="wheel-cell" data-target="calendar">
-          <button class="wheel-item" type="button" aria-label="Kalendár">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="M8 15h2M14 15h2M8 19h2"/></svg>
-          </button>
-          <span class="wheel-label">Kalendár</span>
-        </div>
-        <div class="wheel-cell" data-target="health">
-          <button class="wheel-item" type="button" aria-label="Zdravie">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="M3.5 12h4l1.5-3 3 6 1.5-3h6"/></svg>
-          </button>
-          <span class="wheel-label">Zdravie</span>
-        </div>
-        <div class="wheel-cell" data-target="settings">
-          <button class="wheel-item" type="button" aria-label="Nastavenia">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-          </button>
-          <span class="wheel-label">Nastavenia</span>
-        </div>
-      </div>
-    </nav>
+    </div>
+  </nav>
     <div class="wheel-handle" id="wheelHandle" role="button" tabindex="0" aria-label="Otvoriť menu" aria-controls="wheelMenu" aria-expanded="false"></div>
 </div>
 <div id="overlay"></div>
 <div id="sheet-root"></div>
 <div id="player-root"></div>
 <div id="toast-root" aria-live="assertive"></div>
-<script src="js/prompt.js?v=32"></script>
-<script src="js/tools.js?v=32"></script>
-<script src="js/plans.js?v=32"></script>
-<script src="js/core.js?v=32"></script>
-<script src="js/home.js?v=32"></script>
-<script src="js/iso.js?v=32"></script>
-<script src="js/treadmill.js?v=32"></script>
-<script src="js/running.js?v=32"></script>
-<script src="js/habits.js?v=32"></script>
-<script src="js/calendar.js?v=32"></script>
-<script src="js/health.js?v=32"></script>
-<script src="js/ai.js?v=32"></script>
-<script src="js/settings.js?v=32"></script>
-<script src="js/app.js?v=32"></script>
-<script src="js/menu.js?v=32"></script>
+<script src="js/prompt.js?v=33"></script>
+<script src="js/tools.js?v=33"></script>
+<script src="js/plans.js?v=33"></script>
+<script src="js/core.js?v=33"></script>
+<script src="js/home.js?v=33"></script>
+<script src="js/iso.js?v=33"></script>
+<script src="js/treadmill.js?v=33"></script>
+<script src="js/running.js?v=33"></script>
+<script src="js/habits.js?v=33"></script>
+<script src="js/calendar.js?v=33"></script>
+<script src="js/health.js?v=33"></script>
+<script src="js/ai.js?v=33"></script>
+<script src="js/settings.js?v=33"></script>
+<script src="js/app.js?v=33"></script>
+<script src="js/menu.js?v=33"></script>
 </body>
 </html>
