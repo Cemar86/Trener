@@ -3,6 +3,9 @@
    Inšpirácia: tmavý teal → navy gradient, vzdušný minimalistický „tactical"
    dashboard, tenké linky, tabletové číslice, obrátené (svetlé) hlavné tlačidlá.
    ========================================================================== */
+
+/* Cieľové rozmery: iPhone 17 Pro Max / 16 Pro Max — 440×956 CSS px, 1320×2868 px @3x.
+   Layout je plošný (bez pevného 430 rámca); safe-area z env(); iOS splash 1320×2868. */
 :root{
   --top:#0c7089;
   --mid:#0a4a66;

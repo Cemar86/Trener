@@ -14,7 +14,7 @@ python3 -m http.server 8777 --bind 127.0.0.1
 # otvor http://127.0.0.1:8777/index.html
 ```
 
-Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (očakáva Python v `C:\Python315\python.exe`) a otvorí Edge v app režime bez adresného riadku.
+Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (očakáva Python v `C:\Python315\python.exe`) a otvorí Edge v app režime bez adresného riadku. Okno je 440×956 (iPhone 17 Pro Max rozmer).
 
 Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať → Pridať na plochu). Appka potom funguje offline.
 
@@ -26,7 +26,7 @@ Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať →
 
 Čo je pre iOS pripravené:
 - `viewport-fit=cover` + `env(safe-area-inset-*)` (obsah pod Dynamic Island / home indikátorom sa neprekrýva), `apple-mobile-web-app-status-bar-style=black-translucent` (tmavý gradient pod stavovým riadkom); `<meta name="viewport" ... viewport-fit=cover>`, `theme-color #0b222d` a Apple PWA tagy; `html`/`body` má `min-height:100dvh` a gradient priamo na sebe, takže žiadne čierne pásmo; `#app` je plná obrazovka.
-- `apple-touch-icon` 180 px a **11 splash obrazoviek** (`apple-touch-startup-image`, 320–440 pt, @2x/@3x, generované cez `scripts/make-splash.py`).
+- `apple-touch-icon` 180 px a **11 splash obrazoviek** (`apple-touch-startup-image`, 320–440 pt, @2x/@3x, generované cez `scripts/make-splash.py`), vrátane **440×956 / 1320×2868 @3x** pre iPhone 17 Pro Max / 16 Pro Max. Ak je appka už na plochu, pre nový SW/splash ju treba update/re-add.
 - Vstupy majú 16 px (Safari pri fokuse nezoomuje), tlačidlá `touch-action: manipulation` (žiadne oneskorenie / dvojklik-zoom).
 - Zvuk a hlas (sk-SK) sa „odemknú" prvým dotykom (`T.unlockMedia`), takže časovač pípa aj hovorí aj po uzamknutí obrazovky a návrate.
 - iOS nemá `navigator.vibrate` → namiesto vibrácií blikne rám obrazovky (vizuálna haptika).
