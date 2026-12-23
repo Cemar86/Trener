@@ -253,11 +253,6 @@
     T.timers = [];
     view.innerHTML = scr.render(T.route.params || {});
     view.scrollTop = scroll;
-    document.querySelectorAll('#tabbar .tab').forEach((b) => {
-      const t = b.dataset.tab;
-      const on = t === T.route.name || (t === 'home' && ['iso', 'treadmill', 'run', 'habits'].includes(T.route.name));
-      b.classList.toggle('on', on);
-    });
     if (scr.mount) scr.mount(view, T.route.params || {});
     if (scr.after) scr.after(view);
   };

@@ -27,7 +27,7 @@
 <link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div id="app">
@@ -36,47 +36,29 @@
     <div class="mf-handle" aria-hidden="true"><span></span></div>
     <div class="mf-fan" id="mfFan"></div>
   </div>
-  <nav id="tabbar" aria-label="Hlavná navigácia">
-    <button class="tab" data-tab="home" aria-label="Dnes">
-      <svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 10.4V20h11.6v-9.6"/></svg>
-      <span>Dnes</span>
-    </button>
-    <button class="tab" data-tab="calendar" aria-label="Kalendár">
-      <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>
-      <span>Kalendár</span>
-    </button>
-    <button class="tab tab-ai" data-tab="ai" aria-label="AI tréner">
-      <svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.4 5.6 1.6-5.6 1.6L12 17.5l-1.9-5.4L4.5 10.5l5.6-1.6z"/><path d="M18.5 16l.8 2.1 2.2.7-2.2.7-.8 2.1-.8-2.1-2.2-.7 2.2-.7z"/></svg>
-      <span>AI</span>
-    </button>
-    <button class="tab" data-tab="health" aria-label="Zdravie">
-      <svg viewBox="0 0 24 24"><path d="M3 12.5h3.6l2.4-6 4 12 2.4-6H21"/></svg>
-      <span>Zdravie</span>
-    </button>
-    <button class="tab" data-tab="settings" aria-label="Nastavenia">
-      <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h7M15 17h5"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>
-      <span>Nastavenia</span>
-    </button>
-  </nav>
+  <button id="tabHint" class="tab-hint" type="button" aria-label="Otvoriť menu karty — swipe nahor">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    <span>swipe nahor</span>
+  </button>
 </div>
 <div id="overlay"></div>
 <div id="sheet-root"></div>
 <div id="player-root"></div>
 <div id="toast-root" aria-live="assertive"></div>
-<script src="js/prompt.js?v=11"></script>
-<script src="js/tools.js?v=11"></script>
-<script src="js/plans.js?v=11"></script>
-<script src="js/core.js?v=11"></script>
-<script src="js/home.js?v=11"></script>
-<script src="js/iso.js?v=11"></script>
-<script src="js/treadmill.js?v=11"></script>
-<script src="js/running.js?v=11"></script>
-<script src="js/habits.js?v=11"></script>
-<script src="js/calendar.js?v=11"></script>
-<script src="js/health.js?v=11"></script>
-<script src="js/ai.js?v=11"></script>
-<script src="js/settings.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
-<script src="js/menu.js?v=11"></script>
+<script src="js/prompt.js?v=12"></script>
+<script src="js/tools.js?v=12"></script>
+<script src="js/plans.js?v=12"></script>
+<script src="js/core.js?v=12"></script>
+<script src="js/home.js?v=12"></script>
+<script src="js/iso.js?v=12"></script>
+<script src="js/treadmill.js?v=12"></script>
+<script src="js/running.js?v=12"></script>
+<script src="js/habits.js?v=12"></script>
+<script src="js/calendar.js?v=12"></script>
+<script src="js/health.js?v=12"></script>
+<script src="js/ai.js?v=12"></script>
+<script src="js/settings.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
+<script src="js/menu.js?v=12"></script>
 </body>
 </html>

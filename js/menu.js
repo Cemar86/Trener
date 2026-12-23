@@ -1,5 +1,6 @@
-/* Spodné menu ako fan kár: swipe nahor vysúva menu do veja 5 kár,
-   ľavo/pravo prepína karty, tap otvorí obrazovku, swipe dole vráti menu. */
+/* Spodné menu ako fan kár: lišta sa nezobrazuje, jemný ukazovátor "swipe nahor"
+   na dne. Swipe nahor (alebo tap na ukazovátor) vysúva menu do veja 5 kár;
+   ľavo/pravo prepína karty, tap otvorí obrazovku, swipe dole/handle vrátia menu. */
 (function () {
   const T = window.T;
   const MENU = [
@@ -13,15 +14,21 @@
 
   const fan = document.getElementById('menuFan');
   const fanEl = document.getElementById('mfFan');
-  const tabbar = document.getElementById('tabbar');
+  const hint = document.getElementById('tabHint');
   const view = document.getElementById('view');
-  if (!fan || !fanEl || !tabbar || !view) return;
+  if (!fan || !fanEl || !hint || !view) return;
+
+  const OPEN_PX = 18;   // citlivejší prah na vysunutie
+  const CLOSE_PX = 60;
+  const SWITCH_PX = 50;
 
   let open = false;
   let index = 0;
   let drag = null;
-  let tabDrag = null;
+  let hintDrag = null;
   let suppressClick = false;
+  let cards = [];
+  let built = false;
 
   function currentKey() {
     return TRAIN.indexOf(T.route.name) >= 0 ? 'home' : T.route.name;
@@ -31,43 +38,33 @@
     return i < 0 ? 0 : i;
   }
 
-  function applyFan(dx, dy) {
-    Array.prototype.forEach.call(fanEl.children, (el, i) => {
-      const off = i - index;
-      const front = off === 0;
-      const narrow = fanEl.clientWidth < 360;
-      const rot = off * (Math.abs(off) === 2 ? (narrow ? -5 : -7) : (narrow ? -3 : -4));
-      const tx = off * (narrow ? 12 : 14);
-      const sc = front ? 1 : (Math.abs(off) === 1 ? 0.94 : 0.88);
-      el.style.height = front ? 'calc(100% - 8px)' : 'calc(100% - 52px)';
-      el.style.bottom = front ? '0' : '18px';
-      el.style.transform = 'translate(-50%,0) translateX(' + (tx + (dx || 0) * 0.3).toFixed(1) + 'px) translateY(' + ((dy || 0) * 0.35).toFixed(1) + 'px) rotate(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
-      el.style.zIndex = String(100 - Math.abs(off));
-    });
-  }
-
-  function paint() {
+  function buildCards() {
+    if (built) return;
     fanEl.innerHTML = MENU.map((m, i) =>
       '<div class="mcard' + (i === index ? ' front' : ' side') + '" data-tab="' + m.key + '" role="button" tabindex="-1" aria-label="' + T.esc(m.label) + '">' +
         '<span class="mi" aria-hidden="true">' + T.icon(m.icon) + '</span>' +
         '<span class="ml">' + T.esc(m.label) + '</span>' +
       '</div>'
     ).join('');
-    applyFan(0, 0);
+    cards = Array.prototype.slice.call(fanEl.children);
+    built = true;
   }
 
-  function setHeight(isOpen) {
-    const h = isOpen ? Math.min(window.innerHeight * 0.54, 430) : 0;
-    fan.style.height = h + 'px';
-  }
-
-  function layout() {
-    fan.style.bottom = tabbar.offsetHeight + 'px';
-  }
-
-  function highlightTab() {
-    Array.prototype.forEach.call(tabbar.querySelectorAll('.tab'), (b) => {
-      b.classList.toggle('on', b.dataset.tab === MENU[index].key);
+  function applyFan(dx, dy) {
+    const narrow = fanEl.clientWidth < 360;
+    cards.forEach((el, i) => {
+      const off = i - index;
+      const front = off === 0;
+      const rot = off * (Math.abs(off) === 2 ? (narrow ? -5 : -7) : (narrow ? -3 : -4));
+      const tx = off * (narrow ? 12 : 14);
+      const sc = front ? 1 : (Math.abs(off) === 1 ? 0.94 : 0.88);
+      el.style.height = front ? 'calc(100% - 8px)' : 'calc(100% - 52px)';
+      el.style.bottom = front ? '0' : '18px';
+      el.style.transform = 'translate(-50%,0) translateX(' + (tx + (dx || 0) * 0.3).toFixed(1) + 'px) translateY(' + ((dy || 0) * 0.35).toFixed(1) + 'px) rotate(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
+      el.classList.toggle('front', front);
+      el.classList.toggle('side', !front);
+      el.style.zIndex = String(100 - Math.abs(off));
+      el.setAttribute('aria-current', front ? 'true' : 'false');
     });
   }
 
@@ -75,12 +72,12 @@
     if (open) return;
     open = true;
     index = idxOf(currentKey());
+    buildCards();
+    applyFan(0, 0);
     fan.classList.add('open');
     fan.setAttribute('aria-expanded', 'true');
-    layout();
-    setHeight(true);
-    paint();
-    highlightTab();
+    fan.tabIndex = 0;
+    document.body.classList.add('menu-open');
   }
 
   function closeFan() {
@@ -88,13 +85,13 @@
     open = false;
     fan.classList.remove('open');
     fan.setAttribute('aria-expanded', 'false');
-    setHeight(false);
+    fan.tabIndex = -1;
+    document.body.classList.remove('menu-open');
   }
 
   function switchDir(dir) {
     index = (index + dir + MENU.length) % MENU.length;
-    paint();
-    highlightTab();
+    applyFan(0, 0);
   }
 
   function moveFan(e) {
@@ -105,7 +102,7 @@
     if (!d.moved && Math.hypot(dx, dy) > 8) d.moved = true;
     d.dx = dx;
     d.dy = dy;
-    if (d.moved) fan.classList.add('dragging');
+    if (d.moved) fanEl.classList.add('dragging');
     if (open) applyFan(dx, dy);
   }
 
@@ -116,19 +113,21 @@
     window.removeEventListener('pointermove', moveFan);
     window.removeEventListener('pointerup', upFan);
     window.removeEventListener('pointercancel', upFan);
-    fan.classList.remove('dragging');
     if (!d.moved) return;
+    fanEl.classList.remove('dragging');
     if (open) {
-      if (d.dy > 70) closeFan();
-      else if (Math.abs(d.dx) > 55) switchDir(d.dx < 0 ? 1 : -1);
+      if (d.dy > CLOSE_PX) closeFan();
+      else if (Math.abs(d.dx) > SWITCH_PX) switchDir(d.dx < 0 ? 1 : -1);
+      else applyFan(0, 0);
     }
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 400);
   }
 
   fan.addEventListener('pointerdown', (e) => {
+    if (!open) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (suppressClick) { e.preventDefault(); suppressClick = false; return; }
+    suppressClick = false; /* nový dotyek zahazuje click z predchádzajúceho ťahu */
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
     window.addEventListener('pointermove', moveFan);
     window.addEventListener('pointerup', upFan);
@@ -144,55 +143,71 @@
     T.go(key);
   });
 
-  document.querySelector('.mf-handle').addEventListener('click', () => { if (open) closeFan(); });
+  const handle = fan.querySelector('.mf-handle');
+  if (handle) {
+    handle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (suppressClick) { suppressClick = false; return; }
+      if (open) closeFan();
+    });
+  }
 
-  fan.setAttribute('tabindex', '0');
+  /* ukazovátor: tap alebo swipe nahor (kratší prah) */
+  hint.addEventListener('pointerdown', (e) => {
+    if (open) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    suppressClick = false;
+    hintDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!hintDrag || e.pointerId !== hintDrag.id) return;
+    const dx = e.clientX - hintDrag.x;
+    const dy = e.clientY - hintDrag.y;
+    if (!hintDrag.moved && Math.hypot(dx, dy) > 8) hintDrag.moved = true;
+    hintDrag.dx = dx;
+    hintDrag.dy = dy;
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!hintDrag || e.pointerId !== hintDrag.id) return;
+    const d = hintDrag;
+    hintDrag = null;
+    if (d.moved) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 400);
+      if (Math.abs(d.dx) < 12 && d.dy < -OPEN_PX) openFan();
+    }
+  });
+  hint.addEventListener('click', (e) => {
+    if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; return; }
+    openFan();
+  });
+  hint.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openFan();
+      fan.focus();
+    }
+  });
+
+  fan.setAttribute('tabindex', '-1');
   fan.setAttribute('role', 'region');
   fan.setAttribute('aria-label', 'Menu karty');
   fan.addEventListener('keydown', (e) => {
     if (!open) {
-      if (e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFan(); fan.focus(); }
+      if (e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFan();
+        fan.focus();
+      }
       return;
     }
     if (e.key === 'ArrowRight') { e.preventDefault(); switchDir(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); switchDir(-1); }
-    else if (e.key === 'ArrowDown' || e.key === 'Escape') { e.preventDefault(); closeFan(); const active = tabbar.querySelector('.tab.on'); if (active) active.focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'Escape') { e.preventDefault(); closeFan(); hint.focus(); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); T.go(MENU[index].key); closeFan(); }
   });
 
-  /* swipe nahor na spodnom menu (tap na kartu menu má pokračovať normálne) */
-  tabbar.addEventListener('pointerdown', (e) => {
-    if (open) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    tabDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!tabDrag || e.pointerId !== tabDrag.id) return;
-    tabDrag.dx = e.clientX - tabDrag.x;
-    tabDrag.dy = e.clientY - tabDrag.y;
-    if (!tabDrag.moved && Math.hypot(tabDrag.dx, tabDrag.dy) > 8) tabDrag.moved = true;
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (!tabDrag || e.pointerId !== tabDrag.id) return;
-    const d = tabDrag;
-    tabDrag = null;
-    if (d.moved) {
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 400);
-      if (Math.abs(d.dx) < 10 && d.dy < -40) openFan();
-    }
-  });
-
-  tabbar.addEventListener('click', (e) => {
-    if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; return; }
-    if (open && e.target.closest('.tab')) closeFan();
-  }, true);
-
-  tabbar.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' && !open) { e.preventDefault(); openFan(); fan.focus(); }
-  });
-
-  /* swipe up po obrazovke (na začiatku, aby sa nerobilo s scrollom) */
+  /* swipe nahor po obrazovke (na začiatku, aby sa nerobilo s scrollom) */
   let gv = null;
   view.addEventListener('touchstart', (e) => {
     if (open) return;
@@ -207,10 +222,13 @@
     if (!t) return;
     const dx = t.clientX - gv.x;
     const dy = t.clientY - gv.y;
-    if (dy < -30 && Math.abs(dx) < 50) { e.preventDefault(); gv = null; openFan(); }
+    if (dy < -22 && Math.abs(dx) < 45) { e.preventDefault(); gv = null; openFan(); }
   }, { passive: false });
   view.addEventListener('touchend', () => { gv = null; }, { passive: true });
   view.addEventListener('touchcancel', () => { gv = null; }, { passive: true });
 
-  window.addEventListener('resize', () => { layout(); if (open) setHeight(true); });
+  /* pri zmene trasy (napr. späť) sa fan pri ďalšom otvorení prispôsobí */
+  window.addEventListener('hashchange', () => {
+    if (open) { index = idxOf(currentKey()); applyFan(0, 0); }
+  });
 })();

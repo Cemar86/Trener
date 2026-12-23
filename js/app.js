@@ -1,7 +1,7 @@
 /* Tréner – štart aplikácie, AI tool executors (function calling), kontext pre AI, zálohy, CSV. */
 (function () {
   const T = window.T;
-  T.version = '1.3.1';
+  T.version = '1.4.0';
 
   /* ---------------------------- Pomocné hľadanie ---------------------- */
   function norm(s) { return String(s || '').trim().toLowerCase(); }
@@ -631,7 +631,7 @@
   /* ------------------------------- Boot ------------------------------ */
   function boot() {
     T.load();
-    document.querySelectorAll('#tabbar .tab').forEach((b) => b.addEventListener('click', () => T.go(b.dataset.tab)));
+
     const initial = (location.hash || '#/home').replace(/^#\/?/, '') || 'home';
     T.route = { name: T.screens[initial] ? initial : 'home', params: {} };
     T.render();
