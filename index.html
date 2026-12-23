@@ -27,19 +27,14 @@
 <link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <div id="app">
   <main id="view" aria-live="polite"></main>
-  <div id="deck" aria-label="Karty tréningov" aria-expanded="false">
-    <div class="deck-bar">
-      <span class="db-ic" aria-hidden="true">▤</span>
-      <span class="db-tx"><b>Karty tréningov</b><i>Swipe up · potom ľavo/pravo</i></span>
-      <span class="db-ct" aria-hidden="true">›</span>
-    </div>
-    <div class="deck-fan" id="deckFan"></div>
-    <div class="deck-handle" aria-hidden="true"><span></span></div>
+  <div id="menuFan" aria-label="Menu karty" aria-expanded="false">
+    <div class="mf-handle" aria-hidden="true"><span></span></div>
+    <div class="mf-fan" id="mfFan"></div>
   </div>
   <nav id="tabbar" aria-label="Hlavná navigácia">
     <button class="tab" data-tab="home" aria-label="Dnes">
@@ -68,19 +63,20 @@
 <div id="sheet-root"></div>
 <div id="player-root"></div>
 <div id="toast-root" aria-live="assertive"></div>
-<script src="js/prompt.js?v=9"></script>
-<script src="js/tools.js?v=9"></script>
-<script src="js/plans.js?v=9"></script>
-<script src="js/core.js?v=9"></script>
-<script src="js/home.js?v=9"></script>
-<script src="js/iso.js?v=9"></script>
-<script src="js/treadmill.js?v=9"></script>
-<script src="js/running.js?v=9"></script>
-<script src="js/habits.js?v=9"></script>
-<script src="js/calendar.js?v=9"></script>
-<script src="js/health.js?v=9"></script>
-<script src="js/ai.js?v=9"></script>
-<script src="js/settings.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/prompt.js?v=11"></script>
+<script src="js/tools.js?v=11"></script>
+<script src="js/plans.js?v=11"></script>
+<script src="js/core.js?v=11"></script>
+<script src="js/home.js?v=11"></script>
+<script src="js/iso.js?v=11"></script>
+<script src="js/treadmill.js?v=11"></script>
+<script src="js/running.js?v=11"></script>
+<script src="js/habits.js?v=11"></script>
+<script src="js/calendar.js?v=11"></script>
+<script src="js/health.js?v=11"></script>
+<script src="js/ai.js?v=11"></script>
+<script src="js/settings.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
+<script src="js/menu.js?v=11"></script>
 </body>
 </html>
