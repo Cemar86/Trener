@@ -14,7 +14,7 @@ python3 -m http.server 8777 --bind 127.0.0.1
 # otvor http://127.0.0.1:8777/index.html
 ```
 
-Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (očakáva Python v `C:\Python315\python.exe`) a otvorí Edge v app režime bez adresného riadku. Okno je 440×956 (iPhone 17 Pro Max rozmer).
+Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (očakáva Python v `C:\Python315\python.exe`) a otvorí Edge v app režime bez adresného riadku. Okno sa nastaví podľa Edge launchera; pre 440×956 dopíš `--window-size=440,956`.
 
 Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať → Pridať na plochu). Appka potom funguje offline.
 
