@@ -4,13 +4,64 @@
 (function () {
   const T = window.T;
   const MENU = [
-    { key: 'home', label: 'Dnes', icon: 'home' },
-    { key: 'calendar', label: 'Kalendár', icon: 'calendar' },
-    { key: 'ai', label: 'AI', icon: 'spark' },
-    { key: 'health', label: 'Zdravie', icon: 'pulse' },
-    { key: 'settings', label: 'Nastavenia', icon: 'sliders' }
+    { key: 'home', label: 'Dnes', color: '#ffd479' },
+    { key: 'calendar', label: 'Kalendár', color: '#7cd7ff' },
+    { key: 'ai', label: 'AI', color: '#b9a4ff' },
+    { key: 'health', label: 'Zdravie', color: '#7ee2b8' },
+    { key: 'settings', label: 'Nastavenia', color: '#ffb37a' }
   ];
   const TRAIN = ['iso', 'treadmill', 'run', 'habits', 'test', 'race'];
+
+  const ART = {
+    home: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<defs><linearGradient id="agHome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd479" stop-opacity=".35"/><stop offset="1" stop-color="#ffd479" stop-opacity="0"/></linearGradient></defs>' +
+      '<circle cx="60" cy="64" r="46" fill="url(#agHome)"/>' +
+      '<circle cx="60" cy="50" r="15" fill="#ffd479"/>' +
+      '<g stroke="#ffd479" stroke-width="2.5" stroke-linecap="round" opacity=".85">' +
+        '<path d="M60 24v-8M60 76v8M34 38l-7-7M86 38l7-7M30 56h-8M90 56h8"/>' +
+      '</g>' +
+      '<path d="M14 90c12-12 24-12 36 0s24 12 36 0 18-6 24-6v32H14z" fill="#0e3a4a"/>' +
+      '<path d="M14 92c16-10 32-10 48 0s32 10 48 0" stroke="#7ee2b8" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '</svg>',
+    calendar: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<defs><linearGradient id="agCal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cd7ff" stop-opacity=".32"/><stop offset="1" stop-color="#7cd7ff" stop-opacity="0"/></linearGradient></defs>' +
+      '<circle cx="60" cy="62" r="46" fill="url(#agCal)"/>' +
+      '<rect x="24" y="28" width="72" height="66" rx="10" fill="#0d3548" stroke="#7cd7ff" stroke-width="2.5"/>' +
+      '<path d="M24 46h72M42 28v14M78 28v14" stroke="#7cd7ff" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<rect x="36" y="56" width="24" height="20" rx="4" fill="#ffd479"/>' +
+      '<path d="M52 62h12M52 70h12" stroke="#0d3548" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M70 58h10M70 68h10M70 78h10" stroke="#7cd7ff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>' +
+    '</svg>',
+    ai: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<defs><linearGradient id="agAi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a4ff" stop-opacity=".34"/><stop offset="1" stop-color="#b9a4ff" stop-opacity="0"/></linearGradient></defs>' +
+      '<circle cx="60" cy="62" r="46" fill="url(#agAi)"/>' +
+      '<g stroke="#b9a4ff" stroke-width="2" opacity=".8">' +
+        '<path d="M60 62 34 38M60 62l28-8M60 62l-22 24M60 62l24 18"/>' +
+      '</g>' +
+      '<circle cx="60" cy="62" r="9" fill="#b9a4ff"/>' +
+      '<g fill="#e6dbff">' +
+        '<circle cx="34" cy="38" r="5"/><circle cx="88" cy="54" r="5"/><circle cx="38" cy="86" r="5"/><circle cx="84" cy="80" r="5"/>' +
+      '</g>' +
+      '<path d="M60 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd479" opacity=".9"/>' +
+    '</svg>',
+    health: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<defs><linearGradient id="agHeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee2b8" stop-opacity=".3"/><stop offset="1" stop-color="#7ee2b8" stop-opacity="0"/></linearGradient></defs>' +
+      '<circle cx="60" cy="62" r="46" fill="url(#agHeal)"/>' +
+      '<rect x="20" y="30" width="80" height="62" rx="16" fill="#0d352b" stroke="#7ee2b8" stroke-width="2.5"/>' +
+      '<path d="M28 64h14l7-16 11 24 9-20 7 12h16" stroke="#7ee2b8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="88" cy="46" r="6" fill="#ffd479" opacity=".9"/>' +
+    '</svg>',
+    settings: '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<defs><linearGradient id="agSet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb37a" stop-opacity=".32"/><stop offset="1" stop-color="#ffb37a" stop-opacity="0"/></linearGradient></defs>' +
+      '<circle cx="60" cy="62" r="46" fill="url(#agSet)"/>' +
+      '<g stroke="#ffb37a" stroke-width="3" stroke-linecap="round" opacity=".85">' +
+        '<path d="M24 42h72M24 62h72M24 82h72"/>' +
+      '</g>' +
+      '<g fill="#0d2b38" stroke="#ffb37a" stroke-width="3">' +
+        '<circle cx="46" cy="42" r="8"/><circle cx="78" cy="62" r="8"/><circle cx="60" cy="82" r="8"/>' +
+      '</g>' +
+    '</svg>'
+  };
 
   const fan = document.getElementById('menuFan');
   const fanEl = document.getElementById('mfFan');
@@ -40,9 +91,9 @@
 
   function buildCards() {
     if (built) return;
-    fanEl.innerHTML = MENU.map((m, i) =>
-      '<div class="mcard' + (i === index ? ' front' : ' side') + '" data-tab="' + m.key + '" role="button" tabindex="-1" aria-label="' + T.esc(m.label) + '">' +
-        '<span class="mi" aria-hidden="true">' + T.icon(m.icon) + '</span>' +
+    fanEl.innerHTML = MENU.map((m) =>
+      '<div class="mcard' + (m.key === currentKey() ? ' front' : ' side') + '" data-tab="' + m.key + '" role="button" tabindex="-1" aria-label="' + T.esc(m.label) + '" style="--ac:' + m.color + '">' +
+        '<span class="ma" aria-hidden="true">' + ART[m.key] + '</span>' +
         '<span class="ml">' + T.esc(m.label) + '</span>' +
       '</div>'
     ).join('');
@@ -51,15 +102,15 @@
   }
 
   function applyFan(dx, dy) {
-    const narrow = fanEl.clientWidth < 360;
+    const narrow = window.innerWidth < 360;
     cards.forEach((el, i) => {
       const off = i - index;
       const front = off === 0;
-      const rot = off * (Math.abs(off) === 2 ? (narrow ? -5 : -7) : (narrow ? -3 : -4));
-      const tx = off * (narrow ? 12 : 14);
-      const sc = front ? 1 : (Math.abs(off) === 1 ? 0.94 : 0.88);
-      el.style.height = front ? 'calc(100% - 8px)' : 'calc(100% - 52px)';
-      el.style.bottom = front ? '0' : '18px';
+      const rot = off * (Math.abs(off) === 2 ? (narrow ? -3.5 : -5) : (narrow ? -3 : -4));
+      const tx = off * (narrow ? 18 : 20);
+      const sc = front ? 1 : (Math.abs(off) === 1 ? 0.93 : 0.85);
+      el.style.height = front ? 'calc(100% - 8px)' : 'calc(100% - 66px)';
+      el.style.bottom = front ? '0' : '28px';
       el.style.transform = 'translate(-50%,0) translateX(' + (tx + (dx || 0) * 0.3).toFixed(1) + 'px) translateY(' + ((dy || 0) * 0.35).toFixed(1) + 'px) rotate(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
       el.classList.toggle('front', front);
       el.classList.toggle('side', !front);
