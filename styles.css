@@ -514,7 +514,7 @@ select.input option{background:#0a3a54;color:#eef7f9}
   transform:translateY(100%);touch-action:none;overscroll-behavior:contain;
   transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease,visibility 0s linear .22s;
 }
-#wheelMenu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease,visibility 0s}
+#wheelMenu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);background:rgba(3,20,33,.58);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease,visibility 0s}
 .menu-shell{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .menu-title{margin:0;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(238,247,249,.58)}
 .menu-list{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:420px;gap:10px}

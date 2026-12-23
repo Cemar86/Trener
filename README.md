@@ -14,14 +14,14 @@ python3 -m http.server 8777 --bind 127.0.0.1
 # otvor http://127.0.0.1:8777/index.html
 ```
 
-Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (očakáva Python v `C:\Python315\python.exe`) a otvorí Edge v app režime bez adresného riadku. Okno sa nastaví podľa Edge launchera; pre 440×956 dopíš `--window-size=440,956`.
+Na Windows: dvojklik na `Spusti Trener.bat` — naštartuje lokálny server (očakáva Python v `C:\Python315\python.exe`) a otvorí Edge v app režime bez adresného riadku. Launcher otvára 440×956 (`--window-size=440,956`).
 
 Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať → Pridať na plochu). Appka potom funguje offline.
 
 ## iPhone (PWA)
 
 1. Otvor adresu v **Safari** na iPhone (musí byť HTTPS, napr. `https://cemar86.github.io/Trener/`).
-2. **Zdieľať → Pridať na plochu** → *Pridať*. Appka sa spustí na celú obrazovku bez adresného riadku (standalone), s vlastnou splash obrazovkou a ikonou.
+2. **Zdieľať → Pridať na plochu** → *Pridať*. Appka sa spustí na celú obrazovku bez adresného riadku (standalone), na iPhone 17 Pro Max je to 440×956 CSS / 1320×2868 @3x, s vlastnou splash obrazovkou a ikonou.
 3. Funguje aj **offline** (service worker si pri prvom načítaní stiahne celý shell).
 
 Čo je pre iOS pripravené:
@@ -39,7 +39,7 @@ Obmedzenia iOS PWA: Apple Health / HealthKit sa nedá čítať priamo z webu —
 | Modul | Funkcie |
 |---|---|
 | **Dnes** (domov) | pozdrav, veľké hodiny, pripravenosť s bodkovaným metrom, mriežka modulov, dnešný/najbližší tréning s ovládaním; obsah plošný na celú šírku (bez pevných max-width) |
-| **Hlavné menu** (swipe nahor na grip) | priehľadný full-screen panel; vycentrovaný jednoproudý zoznam 9 odkazov (Dnes, Izometria, Bežiaci pás, Bežecké plány, Návyky, Kalendár, Zdravie, AI tréner, Nastavenia) s vetším písom a vzdialenostmi; aktuálna časom zvýraznená; swipe down, tap mimo odkaz alebo tap/Enter na grip zatvára; bez glass/glow a bez per-frame animácií |
+| **Hlavné menu** (swipe nahor na grip) | priehľadný full-screen panel s rozostrením pozadia (blur 18px); vycentrovaný jednoproudý zoznam 9 odkazov (Dnes, Izometria, Bežiaci pás, Bežecké plány, Návyky, Kalendár, Zdravie, AI tréner, Nastavenia) s vetším písom a vzdialenostmi; aktuálna časom zvýraznená; swipe down, tap mimo odkaz alebo tap/Enter na grip zatvára; bez glass/glow a bez per-frame animácií |
 | **Izometria** | knižnica cvikov (pridať/upraviť/zmazať/zoradiť), parametre výdrž/série/pauza/oddych/RPE, prehrávač s 5 s prípravou, zvukom, hlasom (sk-SK) a vibráciami (upozornenie každých 15 s, posledných 5 s), skoré ukončenie série / +15 s, RPE po cviku, história s rekordmi |
 | **Bežiaci pás** | živý časovač, rýchlosť a sklon, šablóny (regeneračná chôdza 45 min @ 7 km/h, chôdza do kopca…), výpočet vzdialenosti, kalórií (MET) a záťaže, história s úpravou a mazaním |
 | **Beh** | 3 adaptívne plány (Cooper 8 týž., 5 km 8 týž., polmaratón 12 týž. s deloadmi a taperom), týždňový prehľad, zápis výsledku, presun, náhrada (chôdza na páse / regenerácia / voľno), úprava tréningu, testy (12 min, 5 km) a automatický prepočet tempa (p12/p5k/intervaly/prah/polmaratón/ľahko/dlhý) + predikcie a VO2max |
