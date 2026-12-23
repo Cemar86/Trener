@@ -65,11 +65,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
 a{color:var(--accent)}
 ::selection{background:rgba(143,224,242,.35)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 60% at 50% -10%, rgba(120,220,240,.20), transparent 60%),linear-gradient(180deg, var(--top) 0%, #0a5d7c 16%, var(--mid) 42%, var(--low) 66%, var(--bot) 100%)}
 #app{
-  position:relative;width:100%;max-width:none;height:100vh;height:100dvh;min-height:100dvh;
+  position:relative;z-index:1;width:100%;max-width:none;height:100vh;height:100dvh;min-height:100dvh;
   margin:0;overflow:hidden;display:flex;flex-direction:column;
-  background-color:#0b222d;
-  background-image:radial-gradient(120% 60% at 50% -10%, rgba(120,220,240,.20), transparent 60%),linear-gradient(180deg, var(--top) 0%, #0a5d7c 16%, var(--mid) 42%, var(--low) 66%, var(--bot) 100%);
+  background:transparent;
 }
 #view{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
