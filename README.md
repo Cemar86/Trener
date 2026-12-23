@@ -38,7 +38,7 @@ Obmedzenia iOS PWA: Apple Health / HealthKit sa nedá čítať priamo z webu —
 
 | Modul | Funkcie |
 |---|---|
-| **Dnes** (domov) | pozdrav, veľké hodiny, pripravenosť s bodkovaným metrom, mriežka modulov, dnešný/najbližší tréning s ovládaním |
+| **Dnes** (domov) | pozdrav, veľké hodiny, pripravenosť s bodkovaným metrom, mriežka modulov, dnešný/najbližší tréning s ovládaním; obsah plošný na celú šírku (bez pevných max-width) |
 | **Vysúvacie menu kolečko** (spodný grip, swipe nahor) | schované pod obrazovkou; swipe nahor na gripu ho vysúva do framelessného panelu s kruhovými glassmorfickými tlačidlami (Návyky, Kalendár, Zdravie, Nastavenia) s bielymi line SVG ikonami a podpismi; horizontálny scroll-snap karusel; aktivne v strede (scale 1.15, modrý glow, bold biely label); ďalšie sa podľa vzdialenosti zmenšujú na 0.85 a zmiernia na 0.60, aujú po dotted arc; swipe down, tap na grip alebo tap na prázdne miesto zavrie; tap na okrúhle preklopí do stredu, tap na aktívne naviguje a zavrie; pri otvorení sa vráti na aktuálnu rutu; grip pásmo celú šírku, `bottom: env(safe-area-inset-bottom)`, výška 64 px; track `bottom: calc(64px + env(safe-area-inset-bottom))`, panel 220 px |
 | **Izometria** | knižnica cvikov (pridať/upraviť/zmazať/zoradiť), parametre výdrž/série/pauza/oddych/RPE, prehrávač s 5 s prípravou, zvukom, hlasom (sk-SK) a vibráciami (upozornenie každých 15 s, posledných 5 s), skoré ukončenie série / +15 s, RPE po cviku, história s rekordmi |
 | **Bežiaci pás** | živý časovač, rýchlosť a sklon, šablóny (regeneračná chôdza 45 min @ 7 km/h, chôdza do kopca…), výpočet vzdialenosti, kalórií (MET) a záťaže, história s úpravou a mazaním |

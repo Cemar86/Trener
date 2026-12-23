@@ -1,7 +1,7 @@
 /* Tréner – štart aplikácie, AI tool executors (function calling), kontext pre AI, zálohy, CSV. */
 (function () {
   const T = window.T;
-  T.version = '2.9.1';
+  T.version = '2.9.2';
 
   /* ---------------------------- Pomocné hľadanie ---------------------- */
   function norm(s) { return String(s || '').trim().toLowerCase(); }
