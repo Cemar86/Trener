@@ -72,7 +72,7 @@
 
   const OPEN_PX = 18;   // citlivejší prah na vysunutie
   const CLOSE_PX = 60;
-  const SWITCH_PX = 50;
+  const SWITCH_PX = 28;  // jeden rýchly swipe ľavo/pravo prepne kartu
 
   let open = false;
   let index = 0;
@@ -159,7 +159,7 @@
       void front.offsetWidth;
       front.classList.add('pop');
       clearTimeout(front._popTimer);
-      front._popTimer = setTimeout(() => front.classList.remove('pop'), 450);
+      front._popTimer = setTimeout(() => front.classList.remove('pop'), 350);
     }
   }
 
@@ -186,8 +186,12 @@
     fanEl.classList.remove('dragging');
     if (open) {
       if (d.dy > CLOSE_PX) closeFan();
-      else if (Math.abs(d.dx) > SWITCH_PX) switchDir(d.dx < 0 ? 1 : -1);
-      else applyFan(0, 0);
+      else {
+        const fast = performance.now() - d.t0 < 420;
+        const switchX = fast ? 22 : SWITCH_PX;
+        if (Math.abs(d.dx) > switchX) switchDir(d.dx < 0 ? 1 : -1);
+        else applyFan(0, 0);
+      }
     }
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 400);
@@ -197,7 +201,7 @@
     if (!open) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     suppressClick = false; /* nový dotyek zahazuje click z predchádzajúceho ťahu */
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, t0: performance.now() };
     window.addEventListener('pointermove', moveFan);
     window.addEventListener('pointerup', upFan);
     window.addEventListener('pointercancel', upFan);
