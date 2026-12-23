@@ -1,6 +1,6 @@
 /* Tréner – service worker (offline-first shell, network-first navigation) */
-const CACHE = 'trener-v27';
-const V = 27;
+const CACHE = 'trener-v29';
+const V = 29;
 const ASSETS = [
   './',
   './index.html',

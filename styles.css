@@ -73,7 +73,7 @@ a{color:var(--accent)}
   -webkit-overflow-scrolling:touch;
   padding:calc(var(--safe-t) + 22px) max(var(--pad), env(safe-area-inset-right)) calc(150px + var(--safe-b)) max(var(--pad), env(safe-area-inset-left));
   scrollbar-width:none;
-  transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .35s ease;
+  transition:padding-bottom .3s ease,transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;
 }
 #view::-webkit-scrollbar{display:none}
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 2px rgba(143,224,242,.95);border-radius:6px;transition:opacity .25s;z-index:80}
@@ -503,12 +503,18 @@ select.input option{background:#0a3a54;color:#eef7f9}
 
 .tiny-ic{width:15px;height:15px;vertical-align:-2px}
 
-/* ---------- spodné framelessné kruhové kolečko (wheel menu) ---------- */
-.wheel-menu{position:absolute;left:0;right:0;bottom:0;z-index:40;padding:0 0 calc(16px + var(--safe-b));pointer-events:none}
-.wheel-arc{position:absolute;left:0;right:0;bottom:calc(54px + var(--safe-b));height:100px;pointer-events:none;opacity:.9}
+/* ---------- vysúvacie framelessné kruhové kolečko (wheel menu) ---------- */
+.wheel-menu{position:absolute;left:0;right:0;bottom:0;height:220px;z-index:39;padding:0;overflow:visible;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(calc(100% + 24px));transition:transform .42s cubic-bezier(.2,1.15,.36,1),opacity .25s ease,visibility 0s linear .42s;will-change:transform,opacity}
+.wheel-menu.open{visibility:visible;opacity:1;transform:translateY(0);pointer-events:auto;transition:transform .42s cubic-bezier(.2,1.15,.36,1),opacity .25s ease,visibility 0s}
+.wheel-handle{position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));z-index:40;transform:translateX(-50%);width:96px;height:56px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;pointer-events:auto;touch-action:none;cursor:grab;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.wheel-handle::after{content:"";width:46px;height:5px;border-radius:99px;background:rgba(238,247,249,.34);transition:background .25s ease,box-shadow .25s ease}
+.wheel-handle[aria-expanded="true"]::after{background:rgba(238,247,249,.58);box-shadow:0 0 14px rgba(125,211,252,.28)}
+.wheel-handle:focus-visible{outline:2px solid rgba(125,211,252,.85);outline-offset:2px}
+.wheel-arc{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));height:100px;pointer-events:none;opacity:.9}
 .wheel-arc svg{display:block;width:100%;height:100%;overflow:visible}
 .wheel-arc path{fill:none;stroke:rgba(143,224,242,.26);stroke-width:1;stroke-dasharray:1 7;stroke-linecap:round}
-.wheel-track{position:relative;display:flex;align-items:center;gap:16px;height:118px;padding:8px calc((100% - 96px)/2);margin:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;pointer-events:auto;overscroll-behavior-x:contain;touch-action:pan-x}
+.wheel-track{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:16px;height:118px;padding:8px calc((100% - 96px)/2);margin:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;pointer-events:auto;overscroll-behavior-x:contain;touch-action:pan-x}
+body.menu-open #view{padding-bottom:calc(220px + var(--safe-b))}
 .wheel-track::-webkit-scrollbar{display:none}
 .wheel-cell{flex:0 0 auto;width:96px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:0;border:0;background:none;cursor:pointer;scroll-snap-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;will-change:transform,opacity}
 .wheel-item{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#eaf7fb;transition:background .25s ease,box-shadow .25s ease,border-color .25s ease;will-change:transform}

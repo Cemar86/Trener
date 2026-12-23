@@ -1,11 +1,12 @@
-/* Spodné framelessné kruhové kolečko — horizontálny scroll-snap karusel,
-   aktivne v strede (scale 1.15, modrý glow), dotknutie okrúhla preklopí do stredu
-   a dotknutie aktívneho prejdu na danú obrazovku. */
+/* Vysúvacie framelessné kruhové kolečko — sa aktivuje swipom nahor na grip,
+   horizontálny scroll-snap karusel, aktivne v strede (scale 1.15, modrý glow),
+   dotknutie okrúhla preklopí do stredu a dotknutie aktívneho prejdu na danú obrazovku. */
 (function () {
   'use strict';
   const T = window.T;
   const menu = document.getElementById('wheelMenu');
   const track = document.getElementById('wheelTrack');
+  const handle = document.getElementById('wheelHandle');
   if (!T || !menu || !track) return;
 
   const cells = Array.from(track.querySelectorAll('.wheel-cell'));
@@ -21,6 +22,9 @@
   let activeIndex = 0;
   let lastRoute = null;
   let initialized = false;
+  let open = false;
+  let handleDrag = null;
+  let drawerDrag = null;
 
   function trackCenter() {
     const r = track.getBoundingClientRect();
@@ -88,6 +92,8 @@
   function init() {
     if (initialized) return;
     initialized = true;
+    menu.inert = true;
+    document.body.classList.remove('menu-open');
     lastRoute = T.route && T.route.name ? T.route.name : '';
     activeIndex = indexForRoute();
     scrollToItem(cells[activeIndex], false);
@@ -107,11 +113,104 @@
     else update();
   }
 
+  function setOpen(next) {
+    if (open === next) return;
+    const wasOpen = open;
+    open = next;
+    menu.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+    menu.inert = !open;
+    if (handle) {
+      handle.setAttribute('aria-expanded', String(open));
+      handle.setAttribute('aria-label', open ? 'Zavrieť menu' : 'Otvoriť menu');
+    }
+    if (open) {
+      requestAnimationFrame(() => {
+        const idx = indexForRoute();
+        scrollToItem(cells[idx], false);
+        update();
+        const btn = cells[idx].querySelector('.wheel-item');
+        if (btn && typeof btn.focus === 'function') btn.focus({ preventScroll: true });
+      });
+    } else if (wasOpen && handle) {
+      handle.focus({ preventScroll: true });
+    }
+  }
+
+  // Grip: swipe nahor otvíra, swipe down / tap pri otvorenom menu zatvára.
+  if (handle) {
+    handle.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      handleDrag = { y: event.clientY, x: event.clientX, t: performance.now(), id: event.pointerId, moved: false };
+      try { handle.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+
+    handle.addEventListener('pointermove', (event) => {
+      if (!handleDrag) return;
+      const dy = event.clientY - handleDrag.y;
+      const dx = event.clientX - handleDrag.x;
+      if (Math.hypot(dx, dy) > 8) handleDrag.moved = true;
+      if (open && dy > 18 && dy > Math.abs(dx) * 1.15) {
+        setOpen(false);
+        handleDrag = null;
+        try { handle.releasePointerCapture(event.pointerId); } catch (_) {}
+      }
+    });
+
+    const finishHandle = (event) => {
+      if (!handleDrag) return;
+      const dy = event.clientY - handleDrag.y;
+      const wasTap = !handleDrag.moved;
+      const shouldOpen = !open && dy <= -24;
+      const shouldClose = open && dy >= 24;
+      handleDrag = null;
+      try { handle.releasePointerCapture(event.pointerId); } catch (_) {}
+      if (shouldOpen) setOpen(true);
+      else if (shouldClose) setOpen(false);
+      else if (wasTap && open) setOpen(false);
+    };
+    handle.addEventListener('pointerup', finishHandle);
+    handle.addEventListener('pointercancel', finishHandle);
+    handle.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        setOpen(!open);
+      }
+    });
+  }
+
+  // Pri otvorenom menu: swipe down zatvorí, tap na prázdne miesto tiež.
+  menu.addEventListener('pointerdown', (event) => {
+    if (!open) return;
+    if (event.target.closest('.wheel-cell')) return;
+    drawerDrag = { y: event.clientY, x: event.clientX };
+  });
+  menu.addEventListener('pointermove', (event) => {
+    if (!open || !drawerDrag) return;
+    const dy = event.clientY - drawerDrag.y;
+    const dx = event.clientX - drawerDrag.x;
+    if (dy > 18 && dy > Math.abs(dx) * 1.15) {
+      setOpen(false);
+      drawerDrag = null;
+    }
+  });
+  menu.addEventListener('pointerup', () => { drawerDrag = null; });
+  menu.addEventListener('pointercancel', () => { drawerDrag = null; });
+  menu.addEventListener('click', (event) => {
+    if (!open) return;
+    if (event.target.closest('.wheel-cell')) return;
+    setOpen(false);
+  });
+
   cells.forEach((cell) => {
     cell.addEventListener('click', (event) => {
       event.preventDefault();
-      if (cell.classList.contains('is-active')) T.go(cell.dataset.target);
-      else scrollToItem(cell, true);
+      if (cell.classList.contains('is-active')) {
+        setOpen(false);
+        T.go(cell.dataset.target);
+      } else {
+        scrollToItem(cell, true);
+      }
     });
   });
 
@@ -138,6 +237,7 @@
     T.__wheelMenuWrapped = true;
     T.go = function (name, params) {
       const result = originalGo(name, params);
+      if (open) setOpen(false);
       syncToRoute(true);
       return result;
     };
