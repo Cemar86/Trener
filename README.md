@@ -39,6 +39,7 @@ Obmedzenia iOS PWA: Apple Health / HealthKit sa nedá čítať priamo z webu —
 | Modul | Funkcie |
 |---|---|
 | **Dnes** (domov) | pozdrav, veľké hodiny, pripravenosť s bodkovaným metrom, mriežka modulov, dnešný/najbližší tréning s ovládaním |
+| **Kartárna** (spodok Dnes) | pruh „Karty tréningov“ — swipe nahor vysúva fan 4 kár (Izometria, Pás, Beh, Návyky), potom ľavo/pravo prepína karty, tap na kartu otvorí modul, swipe dole/prst na handle zatvorí |
 | **Izometria** | knižnica cvikov (pridať/upraviť/zmazať/zoradiť), parametre výdrž/série/pauza/oddych/RPE, prehrávač s 5 s prípravou, zvukom, hlasom (sk-SK) a vibráciami (upozornenie každých 15 s, posledných 5 s), skoré ukončenie série / +15 s, RPE po cviku, história s rekordmi |
 | **Bežiaci pás** | živý časovač, rýchlosť a sklon, šablóny (regeneračná chôdza 45 min @ 7 km/h, chôdza do kopca…), výpočet vzdialenosti, kalórií (MET) a záťaže, história s úpravou a mazaním |
 | **Beh** | 3 adaptívne plány (Cooper 8 týž., 5 km 8 týž., polmaratón 12 týž. s deloadmi a taperom), týždňový prehľad, zápis výsledku, presun, náhrada (chôdza na páse / regenerácia / voľno), úprava tréningu, testy (12 min, 5 km) a automatický prepočet tempa (p12/p5k/intervaly/prah/polmaratón/ľahko/dlhý) + predikcie a VO2max |

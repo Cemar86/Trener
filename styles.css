@@ -504,3 +504,32 @@ select.input option{background:#0a3a54;color:#eef7f9}
 }
 
 .tiny-ic{width:15px;height:15px;vertical-align:-2px}
+
+/* ---------- kartárna (fan kár) na spodku ---------- */
+#deck{flex:0 0 auto;position:relative;height:78px;margin:0;padding:0 var(--pad) 8px;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain;transition:height .32s cubic-bezier(.2,.85,.2,1)}
+#deck.deck-open{height:min(62vh,470px);padding-top:8px}
+#deck.deck-dragging{transition:none}
+.deck-bar{position:absolute;left:0;right:0;top:0;height:100%;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(16,86,110,.92),rgba(7,40,58,.95));box-shadow:0 12px 30px rgba(0,0,0,.28);cursor:pointer}
+#deck.deck-open .deck-bar{display:none}
+.deck-fan{position:absolute;left:var(--pad);right:var(--pad);top:0;bottom:0;display:none}
+#deck.deck-open .deck-fan{display:block}
+.deck-handle{display:none}
+#deck.deck-open .deck-handle{display:block;position:absolute;left:50%;top:9px;transform:translateX(-50%);width:46px;height:5px;border-radius:99px;background:rgba(238,247,249,.35)}
+.dcard{position:absolute;left:50%;bottom:0;width:min(72%,300px);height:calc(100% - 10px);transform-origin:50% 100%;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(17,88,112,.96),rgba(6,40,58,.97));box-shadow:0 18px 44px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px;transition:transform .34s cubic-bezier(.2,.85,.2,1),opacity .34s;will-change:transform;cursor:pointer;touch-action:pan-y}
+.dcard.side{opacity:.9}
+.dcard.front{border-color:rgba(143,224,242,.42);box-shadow:0 22px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+.dcard .di{font-size:28px;line-height:1}
+.dcard .dc-body{margin-top:auto}
+.dcard .dn{font-size:17px;font-weight:600;margin-top:10px}
+.dcard .dm{font-size:12.5px;color:var(--dim);margin-top:3px}
+.dcard .meta{font-size:11.5px;color:var(--ink-2);margin-top:8px}
+.dcard .dc-cta{font-size:11.5px;color:var(--accent-2);margin-top:8px;letter-spacing:.02em}
+.dcard.side .dn,.dcard.side .dm,.dcard.side .meta,.dcard.side .dc-cta{opacity:.7}
+.dcard:active{transition-duration:.08s}
+
+/* ---------- kartárna: spodný pruh ---------- */
+.deck-bar{min-width:0}
+.db-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.15}
+.db-tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-tx i{font-size:11px;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-ct{flex:none;font-size:20px;color:var(--dim)}

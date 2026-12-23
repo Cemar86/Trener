@@ -91,6 +91,161 @@
     return '<div class="home-quick">' + out.join('') + '</div>';
   }
 
+
+  /* ---------- kartárna: fan kár na spodku ---------- */
+  const DECK = [
+    { key: 'iso', icon: 'timer', name: 'Izometria', desc: 'Okruh + prehrávač', meta: () => (T.isoDoneToday && T.isoDoneToday() ? 'dnes hotové' : 'dnes ešte nie') },
+    { key: 'treadmill', icon: 'treadmill', name: 'Bežiaci pás', desc: 'Chôdza a šablóny', meta: () => { const n = (T.S.data.treadmill.logs || []).length; return n ? 'záznamov: ' + n : 'bez záznamov'; } },
+    { key: 'run', icon: 'run', name: 'Beh', desc: '12 min · 5 km · polmaratón', meta: () => { const p = T.S.data.running.active; return p ? 'plán: ' + ({ cooper: 'Cooper 12 min', '5k': '5 km', half: 'Polmaratón' }[p] || p) : 'bez aktívneho plánu'; } },
+    { key: 'habits', icon: 'check', name: 'Návyky', desc: 'Série a korelácie', meta: () => 'dnes ' + (T.habitsTodayPct ? T.habitsTodayPct() : 0) + ' %' }
+  ];
+
+  let deckInst = null;
+
+  function initDeck() {
+    const deck = document.getElementById('deck');
+    if (!deck) return;
+    if (deckInst && deckInst.deck === deck) return;
+    const fan = document.getElementById('deckFan');
+    const bar = document.querySelector('.deck-bar');
+    const st = { index: 0, open: false, drag: null, suppress: false };
+
+    function applyFan(dx, dy) {
+      Array.prototype.forEach.call(fan.children, (el, i) => {
+        const off = i - st.index;
+        const front = off === 0;
+        const rot = off * -3;
+        const tx = off * 22 + (dx || 0) * 0.3;
+        const sc = front ? 1 : (Math.abs(off) === 1 ? 0.95 : 0.9);
+        el.style.height = front ? 'calc(100% - 12px)' : 'calc(100% - 66px)';
+        el.style.bottom = front ? '0' : '18px';
+        el.style.transform = 'translate(-50%,0) translateX(' + tx.toFixed(1) + 'px) translateY(' + ((dy || 0) * 0.35).toFixed(1) + 'px) rotate(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
+        el.style.zIndex = String(100 - Math.abs(off));
+      });
+    }
+
+    function paint() {
+      fan.innerHTML = DECK.map((c, i) =>
+        '<div class="dcard' + (i === st.index ? ' front' : ' side') + '" data-dc="' + i + '" role="button" tabindex="-1" aria-label="' + T.esc(c.name) + '">' +
+          '<div class="di" aria-hidden="true">' + T.icon(c.icon) + '</div>' +
+          '<div class="dc-body"><div class="dn">' + T.esc(c.name) + '</div><div class="dm">' + T.esc(c.desc) + '</div><div class="meta">' + T.esc(c.meta()) + '</div></div>' +
+          '<div class="dc-cta">' + (i === st.index ? 'Otvoriť →' : '') + '</div>' +
+        '</div>'
+      ).join('');
+      applyFan(0, 0);
+    }
+
+    function setHeight(open) {
+      const h = open ? Math.min(window.innerHeight * 0.62, 470) : 78;
+      deck.style.flex = '0 0 ' + h + 'px';
+      deck.style.height = h + 'px';
+    }
+    function open() {
+      if (st.open) return;
+      st.open = true;
+      deck.classList.add('deck-open');
+      setHeight(true);
+      deck.setAttribute('aria-expanded', 'true');
+      paint();
+    }
+    function close() {
+      st.open = false;
+      deck.classList.remove('deck-open');
+      setHeight(false);
+      deck.setAttribute('aria-expanded', 'false');
+    }
+
+    function onMove(e) {
+      const d = st.drag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.moved && Math.hypot(dx, dy) > 8) d.moved = true;
+      d.dx = dx; d.dy = dy;
+      if (d.moved) deck.classList.add('deck-dragging');
+      if (st.open) applyFan(dx, dy);
+      else if (dy < -8) deck.style.transform = 'translateY(' + Math.min(0, dy).toFixed(1) + 'px)';
+    }
+
+    function onUp(e) {
+      const d = st.drag;
+      if (!d || e.pointerId !== d.id) return;
+      st.drag = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      deck.classList.remove('deck-dragging');
+      deck.style.transform = '';
+      if (!d.moved) return;
+      if (!st.open) {
+        if (d.dy < -36) open(); else close();
+      } else if (d.dy > 70) {
+        close();
+      } else if (Math.abs(d.dx) > 55) {
+        st.index = (st.index + (d.dx < 0 ? 1 : -1) + DECK.length) % DECK.length;
+        paint();
+      } else {
+        paint();
+      }
+      st.suppress = d.moved;
+      setTimeout(() => { st.suppress = false; }, 400);
+    }
+
+    deck.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (st.suppress) { e.preventDefault(); st.suppress = false; return; }
+      st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+
+    fan.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-dc]');
+      if (!el) return;
+      if (st.suppress) { st.suppress = false; return; }
+      st.index = Number(el.dataset.dc);
+      open();
+      T.go(DECK[st.index].key);
+    });
+
+    bar.addEventListener('click', () => { if (!st.open) open(); });
+    document.querySelector('.deck-handle').addEventListener('click', () => { if (st.open) close(); });
+
+    deck.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') { if (!st.open) { e.preventDefault(); open(); } }
+      else if (e.key === 'ArrowDown' && st.open) { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); st.index = (st.index + 1) % DECK.length; paint(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); st.index = (st.index - 1 + DECK.length) % DECK.length; paint(); }
+    });
+
+    /* swipe up na obrazovke (keď je stránka na začiatku) vysúva kartárnu */
+    const view = document.getElementById('view');
+    let gv = null;
+    view.addEventListener('touchstart', (e) => {
+      if (st.open) return;
+      if (view.scrollTop > 30) return;
+      const t = e.touches[0];
+      if (!t) return;
+      gv = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    view.addEventListener('touchmove', (e) => {
+      if (!gv) return;
+      const t = e.touches[0];
+      if (!t) return;
+      const dx = t.clientX - gv.x, dy = t.clientY - gv.y;
+      if (dy < -30 && Math.abs(dx) < 50) { e.preventDefault(); gv = null; open(); }
+    }, { passive: false });
+    view.addEventListener('touchend', () => { gv = null; }, { passive: true });
+    view.addEventListener('touchcancel', () => { gv = null; }, { passive: true });
+
+    window.addEventListener('resize', () => { if (st.open) setHeight(true); });
+
+    deckInst = { deck, fan, st, open, close, paint };
+    deck.setAttribute('tabindex', '0');
+    deck.setAttribute('role', 'region');
+    deck.setAttribute('aria-label', 'Karty tréningov');
+  }
+
   T.screens.home = {
     render() {
       const d = T.S.data;
@@ -115,10 +270,11 @@
         }).join('') + '</div>' +
         todayCard() +
         (hasData ? quickStats() : '') +
-        '<div class="home-foot">Tréner · v1.0</div>' +
+        '<div class="home-foot">Tréner · ' + T.version + '</div>' +
         '</div>';
     },
     mount(root) {
+      initDeck();
       root.querySelectorAll('[data-home-go]').forEach((b) => b.addEventListener('click', () => T.go(b.dataset.homeGo)));
       root.querySelectorAll('[data-home-open]').forEach((b) => b.addEventListener('click', () => T.go(b.dataset.homeOpen)));
       root.querySelectorAll('[data-home-start]').forEach((b) => b.addEventListener('click', () => {
