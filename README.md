@@ -30,7 +30,7 @@ Na telefóne: otvor URL a zvoľ **Pridať na plochu** (iOS Safari: Zdieľať →
 - Vstupy majú 16 px (Safari pri fokuse nezoomuje), tlačidlá `touch-action: manipulation` (žiadne oneskorenie / dvojklik-zoom).
 - Zvuk a hlas (sk-SK) sa „odemknú" prvým dotykom (`T.unlockMedia`), takže časovač pípa aj hovorí aj po uzamknutí obrazovky a návrate.
 - iOS nemá `navigator.vibrate` → namiesto vibrácií blikne rám obrazovky (vizuálna haptika).
-- Clean `display: standalone`, `orientation: portrait`, `id: ./`, `display_override`.
+- Clean `display: standalone`, `orientation: any` (responzívne aj našpičke), `id: ./`, `display_override`.
 
 Obmedzenia iOS PWA: Apple Health / HealthKit sa nedá čítať priamo z webu — použi import JSON/CSV cez iOS Skratku (`docs/HEALTH_IMPORT.md`); Apple Watch dáta sa do appky dostanú rovnako cez ten súbor. Notifikácie na pozadí (Web Push) appka nepoužíva.
 
