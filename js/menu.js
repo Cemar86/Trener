@@ -67,7 +67,8 @@
   const fanEl = document.getElementById('mfFan');
   const hint = document.getElementById('tabHint');
   const view = document.getElementById('view');
-  if (!fan || !fanEl || !hint || !view) return;
+  const veil = document.getElementById('veil');
+  if (!fan || !fanEl || !hint || !view || !veil) return;
 
   const OPEN_PX = 18;   // citlivejší prah na vysunutie
   const CLOSE_PX = 60;
@@ -220,6 +221,28 @@
     });
   }
 
+  /* tmavá plocha: tap alebo swipe dolom zatvorí menu z kdekoľvek */
+  let veilDrag = null;
+  veil.addEventListener('pointerdown', (e) => {
+    if (!open) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    suppressClick = false;
+    veilDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!veilDrag || e.pointerId !== veilDrag.id) return;
+    const dx = e.clientX - veilDrag.x, dy = e.clientY - veilDrag.y;
+    if (!veilDrag.moved && Math.hypot(dx, dy) > 8) veilDrag.moved = true;
+    veilDrag.dx = dx; veilDrag.dy = dy;
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!veilDrag || e.pointerId !== veilDrag.id) return;
+    const d = veilDrag; veilDrag = null;
+    if (!d.moved) { closeFan(); return; }
+    if (Math.abs(d.dx) < 40 && d.dy > CLOSE_PX) closeFan();
+  });
+  window.addEventListener('pointercancel', () => { veilDrag = null; });
+
   /* ukazovátor: tap alebo swipe nahor (kratší prah) */
   hint.addEventListener('pointerdown', (e) => {
     if (open) return;
@@ -276,25 +299,7 @@
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); T.go(MENU[index].key); closeFan(); }
   });
 
-  /* swipe nahor po obrazovke (na začiatku, aby sa nerobilo s scrollom) */
-  let gv = null;
-  view.addEventListener('touchstart', (e) => {
-    if (open) return;
-    if (view.scrollTop > 30) return;
-    const t = e.touches[0];
-    if (!t) return;
-    gv = { x: t.clientX, y: t.clientY };
-  }, { passive: true });
-  view.addEventListener('touchmove', (e) => {
-    if (!gv) return;
-    const t = e.touches[0];
-    if (!t) return;
-    const dx = t.clientX - gv.x;
-    const dy = t.clientY - gv.y;
-    if (dy < -22 && Math.abs(dx) < 45) { e.preventDefault(); gv = null; openFan(); }
-  }, { passive: false });
-  view.addEventListener('touchend', () => { gv = null; }, { passive: true });
-  view.addEventListener('touchcancel', () => { gv = null; }, { passive: true });
+  /* swipe nahor na ukazovátore je jediný spôsob otvorenia; obsah sa roluje bez otvorenia */
 
   /* pri zmene trasy (napr. späť) sa fan pri ďalšom otvorení prispôsobí */
   window.addEventListener('hashchange', () => {
